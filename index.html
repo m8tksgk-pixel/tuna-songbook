@@ -1076,12 +1076,50 @@ async function load(){
    book=readBook()||{data:initial,rev:0};
   }
   data=book.data;rev=book.rev;saved();draw();
+  pullRemote();
  }catch{
   el('sync').innerText='読込失敗';
   if(rev<0)draw();
   toast('読み込めません。data.json とブラウザの保存設定を確認してください');
  }
 }
+// GitHubのdata.jsonを正本として、端末に無い曲の追加と、GitHub側で変わった項目の反映を行う（端末で直した項目・端末で消した曲はそのまま）
+const remoteKey='tuna-songbook.pages.v1.remoteBase';let pulling=false,lastPull=0;
+async function pullRemote(){
+ if(pulling||busy||rev<0||document.querySelector('dialog[open]')||Date.now()-lastPull<60000)return;pulling=true;lastPull=Date.now();
+ try{
+  const r=await fetch('./data.json?t='+Date.now(),{cache:'no-store',credentials:'omit'});if(!r.ok)return;
+  const remote=upgrade(await r.json());if(!valid(remote))return;
+  let base=null;try{base=JSON.parse(localStorage.getItem(remoteKey)||'null')}catch{}
+  const key=t=>String(t.title||'').trim()+'\u0000'+String(t.artist||'').trim();
+  let added=0,updated=0;
+  const plan=x=>{
+   const byId=new Map(x.songs.map(t=>[t.id,t])),byKey=new Set(x.songs.map(key));
+   for(const rs of remote.songs){
+    const b=base?.[rs.id],local=byId.get(rs.id);
+    if(!local){
+     if(b||byKey.has(key(rs)))continue;
+     x.songs.push(structuredClone(rs));byKey.add(key(rs));added++;continue;
+    }
+    let touched=false;
+    for(const [f,v] of Object.entries(rs)){
+     if(f==='id')continue;
+     const lv=local[f]??'',bv=b?(b[f]??''):undefined,rv=v??'';
+     if(JSON.stringify(lv)===JSON.stringify(rv))continue;
+     if(b?JSON.stringify(lv)===JSON.stringify(bv)&&JSON.stringify(rv)!==JSON.stringify(bv):lv===''){local[f]=structuredClone(v);touched=true}
+    }
+    if(touched)updated++;
+   }
+  };
+  const probe=structuredClone(data);plan(probe);
+  const saveBase=()=>{try{localStorage.setItem(remoteKey,JSON.stringify(Object.fromEntries(remote.songs.map(t=>[t.id,t]))))}catch{}};
+  if(!added&&!updated){saveBase();return}
+  added=updated=0;
+  const ok=await change(plan,'GitHubから反映しました');
+  if(ok){saveBase();toast('GitHubから '+added+'曲を追加・'+updated+'曲を更新しました')}
+ }catch{}finally{pulling=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote()});
 async function change(fn,msg,keep=false){
 if(busy||rev<0)return alert('読込・保存状態を確認してください');let x=structuredClone(data);fn(x);if(!valid(x))return alert('入力内容を確認してください');
 busy=true;el('sync').innerText='保存中';
