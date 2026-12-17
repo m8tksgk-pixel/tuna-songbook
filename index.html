@@ -259,7 +259,7 @@ nav{overflow-x:auto}nav button{flex:none}nav button:nth-child(2){font-weight:800
 .picker details[open]~button{display:none}
 @media(max-width:365px){.picker{gap:3px}.picker summary{font-size:12px}.picker button{padding-inline:3px}}
 </style>
-<header><div class="logo"><span>≋</span> TuNA <span style="color:#282923;font-weight:400">Songbook</span></div><small id="sync" class="end">読込中</small><button class="primary" onclick="edit()">＋ 曲を追加</button></header>
+<header><div class="logo"><span>≋</span> TuNA <span style="color:#282923;font-weight:400">Songbook</span></div><small id="sync" class="end">読込中</small><button id="sendBtn" hidden type="button" onclick="sendToClaude()" style="margin-right:6px;white-space:nowrap;font-size:13px;padding:8px 10px;border-radius:12px;border:1px solid #d9b0a3;background:#fff3ee;color:#a23c27">送る</button><button class="primary" onclick="edit()">＋ 曲を追加</button></header>
 <main><nav id="nav"></nav><button hidden id="braveStart" type="button">BraveでSongbookを開く ↗</button><section id="content"></section><footer><button onclick="backup()">↓ データ保存</button><button onclick="el('restore').click()">↑ 読み込み</button><input type="file" hidden id="restore" accept=".json"><p class="sub"><span class="serviceSet" style="margin-bottom:8px"><span class="servicePill yes">○ 対応</span><span class="servicePill no">× 非対応</span><span class="servicePill maybe">△ 条件付き</span><span class="servicePill unknown">? 未確認</span></span>曲名を押すと編集できます。手元のオケは端末内でのみ再生します。</p></footer></main>
 <dialog id="songLegend" aria-labelledby="legendHeading"><h2 id="legendHeading">色と枠の見方</h2>
 <div class="legendLine"><span class="servicePill unknown">DAM</span>点線　未確認</div>
@@ -1057,7 +1057,7 @@ let ids=new Set(v.songs.map(t=>t.id));
 if(v.pickId!==undefined&&!ids.has(v.pickId))return false;
 return ids.size===v.songs.length&&v.songs.every(t=>typeof t.id==='string'&&/^[a-z0-9-]+$/i.test(t.id)&&typeof t.title==='string'&&t.title.trim()&&Object.entries(t).every(([k,y])=>typeof y==='string'&&validPitch(k,y)))&&new Set(v.queue).size===v.queue.length&&v.queue.every(id=>ids.has(id))};
 const storageKey='tuna-songbook.pages.v1.book';
-const saved=()=>el('sync').innerText='端末保存';
+const saved=()=>{el('sync').innerText='端末保存';refreshSend()};
 function readBook(){
  const raw=localStorage.getItem(storageKey);
  if(raw===null)return null;
@@ -1113,13 +1113,43 @@ async function pullRemote(){
   };
   const probe=structuredClone(data);plan(probe);
   const saveBase=()=>{try{localStorage.setItem(remoteKey,JSON.stringify(Object.fromEntries(remote.songs.map(t=>[t.id,t]))))}catch{}};
-  if(!added&&!updated){saveBase();return}
+  if(!added&&!updated){saveBase();refreshSend();return}
   added=updated=0;
   const ok=await change(plan,'GitHubから反映しました');
-  if(ok){saveBase();toast('GitHubから '+added+'曲を追加・'+updated+'曲を更新しました')}
+  if(ok){saveBase();refreshSend();toast('GitHubから '+added+'曲を追加・'+updated+'曲を更新しました')}
  }catch{}finally{pulling=false}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote()});
+// この端末で足した・直した・消した曲を、Claude宛てのメールでGitHubの正本へ送る（メールは定期作業が拾ってdata.jsonに反映する）
+const sentKey='tuna-songbook.pages.v1.sent';
+function pendingChanges(){
+ let base=null;try{base=JSON.parse(localStorage.getItem(remoteKey)||'null')}catch{}
+ if(!base||rev<0)return null;
+ const add=[],set={},del=[],ids=new Set();
+ for(const t of data.songs){
+  ids.add(t.id);const b=base[t.id];
+  if(!b){add.push(t);continue}
+  const d={};for(const k of new Set([...Object.keys(t),...Object.keys(b)])){if(k==='id')continue;if(JSON.stringify(t[k]??'')!==JSON.stringify(b[k]??''))d[k]=t[k]??''}
+  if(Object.keys(d).length)set[t.id]=Object.assign({_title:t.title},d);
+ }
+ for(const id of Object.keys(base))if(!ids.has(id))del.push({id,title:base[id].title,artist:base[id].artist});
+ const n=add.length+Object.keys(set).length+del.length;
+ return n?{v:1,at:new Date().toISOString(),add,set,del,n}:null;
+}
+function refreshSend(){
+ const b=el('sendBtn');if(!b)return;const p=pendingChanges();
+ if(!p){b.hidden=true;return}
+ const sig=JSON.stringify([p.add,p.set,p.del]);let sent=null;try{sent=localStorage.getItem(sentKey)}catch{}
+ b.hidden=false;b.textContent=sent===sig?'反映待ち '+p.n:'↑ 送る '+p.n;
+}
+function sendToClaude(){
+ const p=pendingChanges();if(!p)return toast('送る変更はありません');
+ const body='SONGBOOK-UPDATE\n'+JSON.stringify({v:p.v,at:p.at,add:p.add,set:p.set,del:p.del});
+ if(!confirm(p.n+'件の変更（追加'+p.add.length+'・変更'+Object.keys(p.set).length+'・削除'+p.del.length+'）をClaude宛てのメールで送ります。メールアプリが開いたら送信を押してください。'))return;
+ try{localStorage.setItem(sentKey,JSON.stringify([p.add,p.set,p.del]))}catch{}
+ location.href='mailto:m8tksgk@gmail.com?subject='+encodeURIComponent('【Songbook更新】'+p.n+'件')+'&body='+encodeURIComponent(body);
+ setTimeout(refreshSend,500);
+}
 async function change(fn,msg,keep=false){
 if(busy||rev<0)return alert('読込・保存状態を確認してください');let x=structuredClone(data);fn(x);if(!valid(x))return alert('入力内容を確認してください');
 busy=true;el('sync').innerText='保存中';
