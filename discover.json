@@ -1,4 +1,53 @@
 {
   "note": "曲を探す の新着候補。Claudeの定期作業が毎日3曲ずつ items の末尾に足す。id は y（YouTubeの動画ID）があれば 'd-'+y、無ければ 'd-'+曲名とアーティストの短い組み合わせ。アプリは開いた時に読み、未判定に並べる。",
-  "items": []
+  "items": [
+    {
+      "id": "d-hcjyRnPbCWc",
+      "title": "Boi",
+      "artist": "ポリスピカデリー",
+      "y": "hcjyRnPbCWc",
+      "url": "https://www.youtube.com/watch?v=hcjyRnPbCWc",
+      "genre": "R&B・ボカロ",
+      "why": "不埒な喝采・ルーマー好きに。気だるいR&Bグルーヴ",
+      "dam": "未確認",
+      "joy": "収録 499191",
+      "inst": "未確認",
+      "instUrl": "",
+      "cover": "未確認",
+      "stream": "未確認",
+      "added": "2026-12-18"
+    },
+    {
+      "id": "d-oJlmclcLD74",
+      "title": "ゴーストダンス",
+      "artist": "Aqu3ra",
+      "y": "oJlmclcLD74",
+      "url": "https://www.youtube.com/watch?v=oJlmclcLD74",
+      "genre": "ディープハウス・ボカロ",
+      "why": "浮遊感ある夜のディープハウス。公式インストあり",
+      "dam": "未確認",
+      "joy": "収録 446911",
+      "inst": "配布あり",
+      "instUrl": "https://piapro.jp/t/8bMT",
+      "cover": "○",
+      "stream": "○",
+      "added": "2026-12-18"
+    },
+    {
+      "id": "d-kagoEGKHZvU",
+      "title": "NIGHT DANCER",
+      "artist": "imase",
+      "y": "kagoEGKHZvU",
+      "url": "https://www.youtube.com/watch?v=kagoEGKHZvU",
+      "genre": "R&B・シティポップ",
+      "why": "都会的な夜のR&B。男性ボーカルでフェイクが映える",
+      "dam": "未確認",
+      "joy": "収録 610520",
+      "inst": "未確認",
+      "instUrl": "",
+      "cover": "未確認",
+      "stream": "未確認",
+      "added": "2026-12-18"
+    }
+  ]
 }
