@@ -38,7 +38,7 @@ section.v{display:none}section.v.on{display:block}
 <header>
 <h1>フェイクとライトミックス練習帳</h1>
 <p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。</p>
-<nav><button id="t1" class="on">ライトミックス</button><button id="t2">フェイク</button></nav>
+<nav><button id="t1" class="on">ライトミックス</button><button id="t3">崩し方</button><button id="t2">型ドリル</button></nav>
 </header>
 <main>
 
@@ -100,6 +100,65 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 </div>
 </section>
 
+
+<section class="v" id="v3">
+<style>
+#roll{width:100%;height:220px;display:block;margin-top:6px}
+#roll .o{fill:var(--line)}#roll .f{fill:var(--acc)}#roll .k{stroke:var(--sup);stroke-width:2.5;fill:none}
+#roll line.bar{stroke:var(--line);stroke-width:1}#roll line.cur{stroke:var(--ink);stroke-width:2}
+#roll text{fill:var(--mut);font-size:11px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:18px;height:8px;border-radius:3px;vertical-align:1px;margin-inline-end:4px}
+.rule{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.rule b{display:block}
+#who3{font-size:26px;font-weight:900;line-height:1.1}#who3.me{color:var(--acc)}#who3.model{color:var(--sup)}
+</style>
+<div class="card">
+<h3>フェイク＝元のメロディを崩すこと</h3>
+<p style="margin:0">流れは「元のメロディを聴く → 崩したお手本 → あなたの番」のくり返し。灰色が元のメロディ、赤が崩した後。緑の枠は崩しても変えない音（着地）です。</p>
+</div>
+<div class="card">
+<h3><span class="num">1</span>曲の雰囲気</h3>
+<div class="chips" id="moods3"></div>
+</div>
+<div class="card">
+<h3><span class="num">2</span>元のメロディ</h3>
+<div class="chips" id="mels"></div>
+<p class="note" style="margin:8px 0 0">練習用に作った短いメロディです（実在の曲ではありません）。慣れたら、歌う曲の1フレーズで同じ崩し方を試してください。</p>
+</div>
+<div class="card">
+<h3><span class="num">3</span>崩し方</h3>
+<div class="chips" id="techs"></div>
+<div class="rule" id="rule"></div>
+</div>
+<div class="card">
+<h3><span class="num">4</span>聴いて真似る</h3>
+<div id="who3">止まっています</div>
+<div class="note" id="whoSub3"></div>
+<svg id="roll" role="img" aria-label="元のメロディと崩した後"></svg>
+<div class="lg"><span><i style="background:var(--line)"></i>元のメロディ</span><span><i style="background:var(--acc)"></i>崩した後</span><span><i style="border:2px solid var(--sup)"></i>変えない音</span></div>
+<div class="row" style="margin-top:10px">
+<label>テンポ<select id="bpm3"></select></label>
+<label>速い音の細かさ<select id="sub3"><option value="2">1拍2音</option><option value="4" selected>1拍4音</option><option value="6">1拍6音</option><option value="8">1拍8音</option></select></label>
+<label>キー<select id="key3"></select></label>
+<label>高さ<select id="oct3"><option value="3">低め</option><option value="4" selected>ふつう</option></select></label>
+</div>
+<div class="row" style="margin-top:8px">
+<label class="row"><input type="checkbox" id="guide3" checked style="width:22px;height:22px"> お手本に元のメロディを小さく重ねる</label>
+<label class="row"><input type="checkbox" id="slow3" style="width:22px;height:22px"> 半分の速さ</label>
+</div>
+</div>
+<div class="card">
+<h3>崩す時の基本ルール</h3>
+<ol style="margin:0;padding-inline-start:1.3em">
+<li><b>着地は変えない</b>：フレーズ最後の音と、拍の頭の大事な音は元のまま。ここが残っていれば、どれだけ崩しても同じ曲に聞こえる。</li>
+<li><b>拍の頭にはコードの音</b>：強い拍に置く音は、元の音かコードの音（1・3・5）。外れた音は拍の裏で一瞬だけ。</li>
+<li><b>つなぎは音階の中から</b>：元の音と次の音の間を埋める音は、選んだ雰囲気の音階から。</li>
+<li><b>速いほど自由</b>：一瞬で通り過ぎる音は、多少外れても気にならない。長く伸ばす音ほど正確に。</li>
+<li><b>1回のフェイクに崩し方は1〜2個</b>：全部を一度に使うと、元のメロディが消える。</li>
+</ol>
+</div>
+<div class="dock"><div class="st" id="dockSt3">止まっています</div><button class="go" id="gStart">スタート</button><button id="gStop">止める</button></div>
+</section>
 <section class="v" id="v2">
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -204,8 +263,8 @@ function tone(m,t,d,vol=.22,type='triangle'){const c=actx(),o=c.createOscillator
 function click(t,acc){const c=actx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06);live.push(o)}
 
 /* tabs */
-const tabs=[['t1','v1'],['t2','v2']];
-tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});if(window.fstopRef)window.fstopRef();else stopAll();if(v==='v2')setTimeout(()=>window.prevRef&&window.prevRef(),0)});
+const tabs=[['t1','v1'],['t3','v3'],['t2','v2']];
+tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});if(window.fstopRef)window.fstopRef();else stopAll();if(v==='v2')setTimeout(()=>window.prevRef&&window.prevRef(),0);if(v==='v3')setTimeout(()=>window.dispatchEvent(new Event('resize')),0)});
 
 /* ---------- light mix ---------- */
 const steps=[
@@ -351,6 +410,97 @@ const fstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);ui
 $('fStart').onclick=()=>{fstop();running=true;nextT=actx().currentTime+.15;loop(true)};
 $('fStop').onclick=fstop;
 window.fstopRef=fstop;window.prevRef=preview;mark();preview();
+
+/* ---------- 崩し方 ---------- */
+{
+const M3=[
+{id:'br',n:'明るい',sc:'メジャー（ドレミ）',deg:[0,2,4,5,7,9,11],key:'maj',A:[5,9,12],B:[0,4,7]},
+{id:'se',n:'切ない',sc:'マイナー',deg:[0,2,3,5,7,8,10],key:'min',A:[5,8,12],B:[0,3,7]},
+{id:'bk',n:'黒っぽい',sc:'ブルース',deg:[0,3,5,6,7,10],key:'min',A:[5,9,12,15],B:[0,4,7,10]},
+{id:'ay',n:'妖しい',sc:'ハーモニック・マイナー',deg:[0,2,3,5,7,8,11],key:'min',A:[5,8,12],B:[0,3,7]}];
+const MEL={maj:[
+['下りて着地',[[12,0,1],[9,1,1],[7,2,1],[4,3,1],[4,4,4]]],
+['上がって下りる',[[0,0,1.5],[4,1.5,.5],[7,2,1],[9,3,1],[7,4,2],[4,6,1],[0,7,1]]],
+['長く伸ばす',[[12,0,2],[9,2,2],[7,4,4]]]],
+min:[
+['下りて着地',[[12,0,1],[8,1,1],[7,2,1],[3,3,1],[3,4,4]]],
+['上がって下りる',[[0,0,1.5],[3,1.5,.5],[7,2,1],[8,3,1],[7,4,2],[3,6,1],[0,7,1]]],
+['長く伸ばす',[[12,0,2],[8,2,2],[7,4,4]]]]};
+const TECH=[
+{id:'ps',n:'経過音で埋める',rule:'元の音と次の音の間を、音階の音で順番につなぐ。元の音の後半を削って、つなぎの音を入れる。次の音の拍の頭はそのまま。'},
+{id:'tn',n:'ターン（刺繍音）',rule:'長い音の頭で「元の音→上の隣→元→下の隣→元」と一瞬回ってから伸ばす。音の高さの芯は変えない。'},
+{id:'ap',n:'上下から寄せる',rule:'次の音の直前に、隣の音から1音だけ寄せて入る（上から落とす・下からしゃくる）。拍の頭は元の音。'},
+{id:'an',n:'食い（先取り）',rule:'いくつかの音を半拍早く入る。最後の着地も半拍前に食う。音の高さは変えず、リズムだけ崩す。J-POPで一番自然に聞こえる崩し。'},
+{id:'tl',n:'語尾にフェイクを付ける',rule:'最後の伸ばす音を1拍そのまま伸ばし、その後に上下へ回して元の音に戻る。言葉の最後の母音で回す。'},
+{id:'ml',n:'メリスマで回す',rule:'長めの音の中を、速い音で埋めて回す。各音の拍の頭と最後の着地は元の音のまま、その間を音階の音で詰める。'},
+{id:'cs',n:'コードの別の音へ',rule:'元の音を、同じコードの別の音（1・3・5）に置き換える。リズムはそのまま。最後の着地は変えない。ハモりのような高さで歌い替える崩し。'}];
+const $=i=>document.getElementById(i);
+let md='br',mi=0,ti='ps';
+$('moods3').innerHTML=M3.map(m=>'<button data-m="'+m.id+'">'+m.n+'<small>'+m.sc+'</small></button>').join('');
+$('techs').innerHTML=TECH.map(t=>'<button data-t="'+t.id+'">'+t.n+'</button>').join('');
+const jp3=['ド','ド#','レ','レ#','ミ','ファ','ファ#','ソ','ソ#','ラ','ラ#','シ'];
+$('key3').innerHTML=jp3.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+let bo='';for(let b=60;b<=120;b+=4)bo+='<option'+(b===80?' selected':'')+'>'+b+'</option>';$('bpm3').innerHTML=bo;
+const mood=()=>M3.find(x=>x.id===md);
+const mel=()=>MEL[mood().key][mi%3][1].map(([p,s,d])=>({p,s,d}));
+const poolS=()=>{const p=[];[-12,0,12,24].forEach(o=>mood().deg.forEach(d=>p.push(d+o)));return p.sort((a,b)=>a-b)};
+const near=(v,dir)=>{const p=poolS();if(dir>0)return p.find(x=>x>v)??v+2;for(let i=p.length-1;i>=0;i--)if(p[i]<v)return p[i];return v-2};
+const snap=v=>{const p=poolS();return p.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)};
+const U=()=>1/(+$('sub3').value);
+function between(a,b){const p=poolS();const lo=Math.min(a,b),hi=Math.max(a,b);let r=p.filter(x=>x>lo&&x<hi);if(b<a)r.reverse();return r}
+function fake(){const m=mel(),u=U(),out=[],last=m.length-1;const chordAt=s=>(s<4?mood().A:mood().B);
+const push=(p,s,d,k)=>out.push({p,s,d,k});
+if(ti==='ps'){m.forEach((a,i)=>{if(i===last){push(a.p,a.s,a.d,1);return}const b=m[i+1];const st=between(a.p,b.p);const room=Math.max(0,Math.min(st.length,Math.floor((a.d-u)/u)));const run=st.slice(st.length-room);
+push(a.p,a.s,a.d-room*u);run.forEach((p,j)=>push(p,b.s-(room-j)*u,u))})}
+else if(ti==='tn'){m.forEach((a,i)=>{if(a.d>=1&&5*u<a.d){const up=near(a.p,1),dn=near(a.p,-1);[a.p,up,a.p,dn].forEach((p,j)=>push(p,a.s+j*u,u));push(a.p,a.s+4*u,a.d-4*u,i===last?1:0)}else push(a.p,a.s,a.d,i===last?1:0)})}
+else if(ti==='ap'){m.forEach((a,i)=>{const nx=m[i+1];let d=a.d;if(nx)d-=u;push(a.p,a.s,d,i===last?1:0);if(nx){const g=i%2?near(nx.p,-1):near(nx.p,1);push(g,nx.s-u,u)}})}
+else if(ti==='an'){m.forEach((a,i)=>{const sh=(i===last||i%2===1)&&a.s>0?.5:0;push(a.p,a.s-sh,a.d+sh,i===last?1:0)});out.sort((x,y)=>x.s-y.s);for(let i=0;i<out.length-1;i++)out[i].d=Math.min(out[i].d,out[i+1].s-out[i].s)}
+else if(ti==='tl'){let tgt=last;m.forEach((a,i)=>{if(a.d>m[tgt].d+.01||(a.d>=m[tgt].d-.01&&i>tgt))tgt=i});if(m[tgt].d<2)m.forEach((a,i)=>{if(a.d>m[tgt].d)tgt=i});m.forEach((a,i)=>{if(i!==tgt){push(a.p,a.s,a.d,i===last?1:0);return}const h=Math.min(1,a.d/2);push(a.p,a.s,h,0);const up=near(a.p,1),up2=near(up,1),dn=near(a.p,-1);const seq=[up,up2,up,a.p,dn,a.p];const v=Math.min(u,(a.d-h)/(seq.length+1));seq.forEach((p,j)=>push(p,a.s+h+j*v,v));const rest=a.d-h-seq.length*v;push(a.p,a.s+h+seq.length*v,Math.max(v,rest),i===last?1:0)})}
+else if(ti==='ml'){const uu=Math.min(u,1/6);m.forEach((a,i)=>{const nx=m[i+1];if(!nx){const h=Math.min(1,a.d/2);push(a.p,a.s,a.d,1);return}
+const slots=Math.max(0,Math.round(a.d/uu)-1);push(a.p,a.s,uu);let cur=a.p;const st=between(a.p,nx.p);const n=slots;const seq=[];
+for(let k=0;k<n;k++){const left=n-k;const need=st.filter(x=>(nx.p>a.p?x>cur:x<cur)).length;let p;
+if(left<=need){p=nx.p>cur?near(cur,1):near(cur,-1)}else{p=k%2?near(cur,-1):near(cur,1);if(Math.abs(p-a.p)>5)p=near(cur,a.p>cur?1:-1)}
+if(left===1&&Math.abs(p-nx.p)>2)p=nx.p>cur?near(nx.p,-1):near(nx.p,1);seq.push(p);cur=p}
+seq.forEach((p,k)=>push(p,a.s+(k+1)*uu,uu))})}
+else if(ti==='cs'){m.forEach((a,i)=>{if(i===last){push(a.p,a.s,a.d,1);return}const ch=chordAt(a.s).map(x=>x%12);const pc=((a.p%12)+12)%12;
+const alts=[];[-12,0,12].forEach(o=>ch.forEach(c=>{const v=c+o+Math.floor(a.p/12)*12;if(v!==a.p&&Math.abs(v-a.p)<=5)alts.push(v)}));
+const v=alts.length?alts.reduce((x,y)=>Math.abs(y-a.p)<Math.abs(x-a.p)?y:x):a.p;push(i%2?a.p:v,a.s,a.d)})}
+return out.filter(x=>x.d>0.001&&x.s<8).map(x=>(x.s+x.d>8?{...x,d:8-x.s}:x))}
+function draw(cur){const svg=$('roll'),W=svg.clientWidth||340,H=220,o=mel(),f=fake();const all=o.concat(f).map(x=>x.p);const lo=Math.min(...all)-1,hi=Math.max(...all)+1;
+const X=b=>16+(W-24)*b/8,Y=p=>H-22-(H-40)*(p-lo)/(hi-lo),h=Math.max(6,(H-40)/(hi-lo)*.7);
+let g='';for(let b=0;b<=8;b++)g+='<line class="bar" x1="'+X(b)+'" x2="'+X(b)+'" y1="8" y2="'+(H-18)+'" stroke-width="'+(b%4?1:2)+'"/>';
+g+='<text x="'+X(0)+'" y="'+(H-4)+'">1小節目</text><text x="'+X(4)+'" y="'+(H-4)+'">2小節目</text>';
+o.forEach(n=>g+='<rect class="o" x="'+X(n.s)+'" y="'+(Y(n.p)-h/2-3)+'" width="'+(X(n.s+n.d)-X(n.s)-1)+'" height="'+(h+6)+'" rx="4"/>');
+f.forEach(n=>g+='<rect class="f" x="'+X(n.s)+'" y="'+(Y(n.p)-h/4)+'" width="'+Math.max(2,X(n.s+n.d)-X(n.s)-1)+'" height="'+(h/2)+'" rx="2"/>'+(n.k?'<rect class="k" x="'+(X(n.s)-2)+'" y="'+(Y(n.p)-h/2-5)+'" width="'+(X(n.s+n.d)-X(n.s)+3)+'" height="'+(h+10)+'" rx="6"/>':''));
+if(cur!=null)g+='<line class="cur" x1="'+X(cur)+'" x2="'+X(cur)+'" y1="4" y2="'+(H-18)+'"/>';
+svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g}
+const mark=()=>{[...$('moods3').children].forEach(b=>b.classList.toggle('on',b.dataset.m===md));[...$('techs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===ti));
+$('mels').innerHTML=MEL[mood().key].map((x,i)=>'<button data-i="'+i+'"'+(i===mi?' class="on"':'')+'>'+x[0]+'</button>').join('');
+const t=TECH.find(x=>x.id===ti);$('rule').innerHTML='<b>'+t.n+'</b>'+t.rule;draw()};
+$('moods3').onclick=e=>{const b=e.target.closest('button');if(b){md=b.dataset.m;mark()}};
+$('mels').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;mark()}};
+$('techs').onclick=e=>{const b=e.target.closest('button');if(b){ti=b.dataset.t;mark()}};
+['sub3','key3','oct3'].forEach(i=>$(i).onchange=()=>draw());
+let running=false,schedT=null,uiT=[],raf=0,phaseStart=0,beatLen=1;
+const say=(w,c,sub)=>{$('who3').textContent=w;$('who3').className=c||'';$('whoSub3').textContent=sub||'';$('dockSt3').textContent=w};
+const at=(t,fn)=>uiT.push(setTimeout(fn,Math.max(0,(t-actx().currentTime)*1000)));
+function cursor(){const c=actx();const b=(c.currentTime-phaseStart)/beatLen;draw(b>=0&&b<=8?b:null);raf=requestAnimationFrame(cursor)}
+function backing(t,beat){const m=mood(),r=12*(+$('oct3').value+1)+(+$('key3').value);[[m.A,0],[m.B,4]].forEach(([ch,o])=>{pad(ch.map(x=>x+r-12),t+o*beat,4*beat);bass(r-24+ch[0]%12,t+o*beat,4*beat);drums(t+o*beat,beat)})}
+function playNotes(ns,t,beat,vol){const r=12*(+$('oct3').value+1)+(+$('key3').value);ns.forEach(n=>{if(vol==='guide')tone(r+n.p,t+n.s*beat,n.d*beat*.98,.07,'sine');else voice(r+n.p,t+n.s*beat,Math.max(.06,n.d*beat))})}
+function cycle(t){const beat=60/(+$('bpm3').value)*($('slow3').checked?2:1);beatLen=beat;const bar2=8*beat;
+const o=mel(),f=fake(),tn=TECH.find(x=>x.id===ti).n;
+backing(t,beat);playNotes(o,t,beat);at(t,()=>{phaseStart=t;say('元のメロディ','', 'まず元の形を聴く')});
+backing(t+bar2,beat);playNotes(f,t+bar2,beat);if($('guide3').checked)playNotes(o,t+bar2,beat,'guide');at(t+bar2,()=>{phaseStart=t+bar2;say('お手本：'+tn,'model','灰色が元、赤が崩した後')});
+backing(t+2*bar2,beat);at(t+2*bar2,()=>{phaseStart=t+2*bar2;say('あなたの番','me','赤の形で崩して歌う。緑の枠は外さない')});
+live=live.slice(-500);return t+3*bar2}
+function loop(){if(!running)return;const end=cycle(nextT);nextT=end;schedT=setTimeout(loop,Math.max(0,(end-actx().currentTime-.35)*1000))}
+let nextT=0;
+const gstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);uiT=[];cancelAnimationFrame(raf);stopAll();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');draw()};
+$('gStart').onclick=()=>{gstop();running=true;nextT=actx().currentTime+.15;loop();cursor()};
+$('gStop').onclick=gstop;
+const prevStop=window.fstopRef;window.fstopRef=()=>{gstop();prevStop&&prevStop()};
+addEventListener('resize',()=>draw());mark();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');
+}
 }
 </script>
 </body>
