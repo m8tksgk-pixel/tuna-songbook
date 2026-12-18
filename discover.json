@@ -1,41 +1,4 @@
 {
   "note": "曲を探す の新着候補。Claudeの定期作業が毎日3曲ずつ items の末尾に足す。id は y（YouTubeの動画ID）があれば 'd-'+y、無ければ 'd-'+曲名とアーティストの短い組み合わせ。アプリは開いた時に読み、未判定に並べる。",
-  "items": [
-    {
-      "id": "d-VPeu55ZCKm8",
-      "title": "OVERTIME",
-      "artist": "春野",
-      "y": "VPeu55ZCKm8",
-      "url": "https://www.youtube.com/watch?v=VPeu55ZCKm8",
-      "genre": "ネット発 R&B／シティポップ",
-      "why": "春野本人。夜の都会感とR&Bグルーヴ、フェイクが映える",
-      "dam": "未確認",
-      "joy": "未確認",
-      "added": "2026-12-18"
-    },
-    {
-      "id": "d-yctuNuqUqBc",
-      "title": "Thinkin about us",
-      "artist": "SIRUP",
-      "y": "yctuNuqUqBc",
-      "url": "https://www.youtube.com/watch?v=yctuNuqUqBc",
-      "genre": "J-R&B／ネオソウル",
-      "why": "男性R&Bの王道。なとり・Guiano好きに合う甘いメロウさ",
-      "dam": "未確認",
-      "joy": "未確認",
-      "added": "2026-12-18"
-    },
-    {
-      "id": "d-4lGSWuS6XvU",
-      "title": "VS",
-      "artist": "ぷにぷに電機×水槽×Gimgigam",
-      "y": "4lGSWuS6XvU",
-      "url": "https://www.youtube.com/watch?v=4lGSWuS6XvU",
-      "genre": "ファンク／ネット発J-POP",
-      "why": "水槽参加の男女ファンク・デュエット。掛け合いとハモリ向き",
-      "dam": "未確認",
-      "joy": "未確認",
-      "added": "2026-12-18"
-    }
-  ]
+  "items": []
 }
