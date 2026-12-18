@@ -331,13 +331,20 @@ let ordering='default'
 try{ordering=localStorage.getItem('tuna-songbook.pages.v1.sort')||'default'}catch{}
 function setSort(v){ordering=v;try{localStorage.setItem('tuna-songbook.pages.v1.sort',v)}catch{}rows()}
 function reading(t){return t.reading||lookup(t)[6]||t.title}
+function stamp(){return new Date().toISOString()}
+// 新しい順：addedAt（登録日時）が新しい曲ほど上。addedAt の無い曲は端末で足したばかりの曲として一番上に置く
+function keyValue(t){const k=field(use,mood);if(!t[k])return null;return Number(t[k])-(lowered(t,k)?12:0)}
 function ordered(list){
- if(ordering==='default')return list
+ const pos=new Map(data.songs.map((t,i)=>[t.id,i])),idx=t=>pos.get(t.id)??-1
+ const newer=(a,b)=>{const x=a.addedAt||'~',y=b.addedAt||'~';return x===y?(a.addedAt?idx(b)-idx(a):idx(a)-idx(b)):x<y?1:-1}
+ if(ordering==='old')return [...list].sort((a,b)=>newer(b,a))
+ if(ordering==='key')return [...list].sort((a,b)=>{const x=keyValue(a),y=keyValue(b);return x===y?newer(a,b):x===null?1:y===null?-1:x-y})
+ if(ordering!=='kana'&&ordering!=='reverse')return [...list].sort(newer)
  const cmp=new Intl.Collator('ja',{numeric:true,sensitivity:'base'})
  return [...list].sort((a,b)=>cmp.compare(reading(a),reading(b))*(ordering==='reverse'?-1:1))
 }
 function sortControl(){
- return '<select class="sort" aria-label="並び順" onchange="setSort(this.value)">'+[['default','登録順'],['kana','あいうえお順'],['reverse','逆あいうえお順']].map(([k,n])=>'<option value="'+k+'" '+(ordering===k?'selected':'')+'>'+n+'</option>').join('')+'</select>'
+ return '<select class="sort" aria-label="並び順" onchange="setSort(this.value)">'+[['default','新しい順'],['old','古い順'],['key','キー順（低い→高い）'],['kana','あいうえお順'],['reverse','逆あいうえお順']].map(([k,n])=>'<option value="'+k+'" '+(ordering===k?'selected':'')+'>'+n+'</option>').join('')+'</select>'
 }
 function editions(t){return lookup(t).length?choices[t.title]||[]:[]}
 function editionName(t){return editions(t)[Number(t.version)-1]?.[0]||''}
@@ -663,7 +670,7 @@ el('matrix').onchange()
 }
 function fillRow(u){let f=el('kf').elements;copyKey(field(u,0),[f[field(u,1)]])}
 function fillAll(){copyKey(chosen,Array.from(el('matrix').querySelectorAll('select')))}
-el('kf').onsubmit=e=>{e.preventDefault();let fields=Object.fromEntries(new FormData(e.target));return change(x=>{if(pendingSong)x.songs.unshift({...pendingSong,...fields});else Object.assign(x.songs.find(t=>t.id===kid),fields)},pendingSong?'キーを保存して「覚えたい」に追加しました':'キーを保存しました',roomKey)}
+el('kf').onsubmit=e=>{e.preventDefault();let fields=Object.fromEntries(new FormData(e.target));return change(x=>{if(pendingSong)x.songs.unshift({...pendingSong,...fields,addedAt:stamp()});else Object.assign(x.songs.find(t=>t.id===kid),fields)},pendingSong?'キーを保存して「覚えたい」に追加しました':'キーを保存しました',roomKey)}
 const rb=[["エンゼルフィッシュ", "パトリチェフ", "", "sm21436114"], ["Bye-Bye Lover", "samfree", "", "sm6018690"], ["イマジネイション", "DATEKEN", "IdQZFcxjVWQ", "nm6731427"], ["イージーデンス", "Mitchie M", "TIbZDRXM-Tg", ""], ["出来心", "ポリスピカデリー", "JVSyQA1IATY", ""], ["星空に願いを込めて -Good Night", "tomoP", "", "sm1466832"], ["戯け者", "KARATOH", "iagQCROB76g", ""], ["ラムレーズン・パンケーキ", "apu3ra", "lSXWE94ypiU", ""], ["夏夜ノ唄", "平田義久", "D4FWxIn3sHU", ""], ["baby", "Guiano", "OmnXQ_8pYQE", ""], ["ナイトダイバー", "R Sound Design", "dvK6zX9dJ9c", ""], ["Night Flower", "Red", "-9TN5ZPAi7E", ""], ["Good night", "めろくる", "MKDMi2dx4AQ", ""], ["色々あったけれど", "Maiku Tachibana", "Y3oBlFR1v4I", ""], ["キミを失って (Part.Ⅰ)", "Yasuha.", "sl1Hb2zl4V4", ""], ["Star Dust", "dj tom the s.c.", "aWTXNPY0is8", ""], ["each5≠1Å", "うさブルー", "hQxJPI67Bzs", ""], ["ケープカナベラル", "蜻蛉", "9iOYQpVm6Eo", ""], ["取返しのない、宵に", "-4℃", "", ""], ["シルバーレビュー", "Tonbi", "HDyC4Nb653I", ""], ["無限なる漂流", "泥須平弥", "blSXz5PancM", ""], ["スウィートタイム", "Easy Pop", "", "sm17894581"], ["Black Sheep", "ムジカデリク", "KLWfbxJwGPI", ""], ["loops and loops", "sat", "", "sm20094772"], ["Mr. Wonder", "takamatt", "", "sm13920166"], ["ミルクティー", "てぃあら", "uBfSOUqc6IM", ""], ["ステイルメイト", "Re:nG", "4j4yjdBe3MQ", "sm23016267"], ["Candy Kiss", "環ネコP", "pLILS2Jzszo", ""], ["Gears of Love", "ギガレタス", "", "sm20444649"], ["パスポート", "青屋夏生", "_bkgqjKE4Bc", ""], ["この想いがもしキミに届かないなら", "7+5", "", "sm17060529"], ["11番街 喫茶店～慕情編～", "ELEVEN", "", "sm23583588"], ["あなたは振り返らない", "bs180", "2oJ_-aJ_bCo", ""], ["ジェミニ", "Dixie Flatline", "", "sm2540481"], ["solitude", "pinelotus", "", "sm17690576"], ["miss you", "ツカダタカシゲ", "", "sm20751910"], ["アルマジロ・アワー", "硝子ウール", "", "sm18461370"], ["花曇", "Dixie Flatline", "", "sm4088786"], ["常連パティシエー", "halyosy", "PDXSvLZP_Sc", ""], ["みんなのうた。", "A4。", "f3QT_4W4Stk", ""], ["Get Love Back", "Kusemono", "", "sm1794662"], ["ラセンナワタシ", "NiR-Gerda", "", "nm10718308"], ["Last Smile", "ShakeSphere", "", "sm3034754"], ["サブキャスト", "カーリー", "", "sm11930123"], ["桜色のBetter Days", "シャレオツP", "eUFjO5h6lHA", ""], ["コールドハンド", "ライブP", "", "sm13459389"], ["Restriction", "人生P", "", "sm18891649"]];
 const listenHash=()=>location.hash==='#rnb'
 let pick=0,sortBy=0,query='',started=false
@@ -715,7 +722,7 @@ async function shelve(){
  for(let n=1;n<rb.length;n++){let j=(i+n)%rb.length;if(matches(j)&&source(j))return choose(j,false)}
  el('film').innerHTML='<div class="waiting">次の曲を一覧から選んでください</div>';paint()
 }
-function addTrack(j){let i=pick;if(tracked(i)||busy)return;const t=makeTrack(i);t.purpose=goals[j]||'';change(x=>x.songs.unshift(t),goalLabel(t)+'に追加しました',true)}
+function addTrack(j){let i=pick;if(tracked(i)||busy)return;const t=makeTrack(i);t.purpose=goals[j]||'';t.addedAt=stamp();change(x=>x.songs.unshift(t),goalLabel(t)+'に追加しました',true)}
 
 const fresh=[
  ['Overdose','なとり','H08YWE4CIFQ'],['ウエディング','音田雅則','OqD4TP3UVwk'],['たぶん','YOASOBI','8iuLXODzL04'],
@@ -780,7 +787,7 @@ async function judge(v,id=focusId,purpose=''){
   if(v<2){
    const t=d.i==null?{title:d.title,artist:d.artist,id:crypto.randomUUID(),url:d.url,work:'未着手',memo:'',with:'',key:'',joy:'',inst:''}:makeTrack(d.i)
    before.added=t.id
-   x.songs.unshift({...t,stage,...(v===1?{purpose}:{})})
+   x.songs.unshift({...t,stage,addedAt:stamp(),...(v===1?{purpose}:{})})
   }
   if(v===2||v===3)x.findMarks[id]=v-1
   else if(v===4)x.findMarks[id]=0
@@ -978,7 +985,7 @@ function saveDetail(x,t,i,id,pin){
    let {title,artist,stage,work,url,...notes}=t
    x.rbDetails??={};x.rbDetails[i]=notes
  }else if(id)Object.assign(x.songs.find(s=>s.id===id),t)
- else {id=crypto.randomUUID();x.songs.unshift({...t,id})}
+ else {id=crypto.randomUUID();x.songs.unshift({...t,id,addedAt:stamp()})}
  if(i<0){
    if(pin)x.pickId=id
    else if(pin===false&&x.pickId===id)delete x.pickId
