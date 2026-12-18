@@ -723,6 +723,8 @@ const fresh=[
  ['群青','YOASOBI','Y4nEEZwckuU'],['夜に駆ける','YOASOBI','x8VYWazR5mE']
 ]
 const pool=[...fresh.map(([title,artist,y])=>({title,artist,y,id:y,url:'https://www.youtube.com/watch?v='+y,genre:artist==='Ayase'?'ボカロ':'ネット発J-POP'})),...rb.map(([title,artist,y,n],i)=>({title,artist,y,n,i,id:'rb'+i,url:source(i),genre:'ボカロ R&B'}))]
+// 毎日の新着候補（discover.json、Claudeの定期作業が1日3曲ずつ足す）を「曲を探す」に加える
+async function pullDiscover(){try{const r=await fetch('./discover.json?t='+Date.now(),{cache:'no-store',credentials:'omit'});if(!r.ok)return;const j=await r.json();let n=0;for(const v of (Array.isArray(j.items)?j.items:[])){if(!v||!v.id||!v.title||pool.some(p=>p.id===String(v.id)))continue;pool.push({title:String(v.title),artist:String(v.artist||''),y:String(v.y||''),id:String(v.id),url:String(v.url||(v.y?'https://www.youtube.com/watch?v='+v.y:'')),genre:String(v.genre||'新着候補'),why:String(v.why||''),added:String(v.added||'')});n++}if(n&&mode===5&&!busy)discover()}catch{}}
 let facet='',bucket=0,focusId='',lastPick=null
 const labels=['未判定','保留','興味なし','登録済み']
 const normSong=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/feat\..*$/,'').replace(/[\s・.。!！]/g,'')
@@ -740,7 +742,7 @@ function suggestions(){
   const weight=val===3?2:val===2?-2:val===1?1:0
   score.set(d.artist,(score.get(d.artist)||0)+weight)
  }
- return pool.filter(d=>!facet||d.artist===facet||d.genre===facet).sort((a,b)=>(b.i==null?3:0)-(a.i==null?3:0)+Math.sign(score.get(b.artist))-Math.sign(score.get(a.artist)))
+ return pool.filter(d=>!facet||d.artist===facet||d.genre===facet).sort((a,b)=>(b.added?6:0)-(a.added?6:0)+((b.added||'')>(a.added||'')?1:(b.added||'')<(a.added||'')?-1:0)+(b.i==null?3:0)-(a.i==null?3:0)+Math.sign(score.get(b.artist))-Math.sign(score.get(a.artist)))
 }
 function learnTrack(j){return judge(1,focusId,goals[j])}
 function discover(){
@@ -753,7 +755,7 @@ function discover(){
  '<select aria-label="ジャンル・アーティスト" onchange="facet=this.value;focusId=\'\';discover()"><option value="">すべてのジャンル・アーティスト</option>'+facets.map(f=>'<option '+(facet===f?'selected':'')+'>'+esc(f)+'</option>').join('')+'</select>'+
  '<div class="digTabs">'+labels.map((n,i)=>'<button aria-pressed="'+(bucket===i)+'" onclick="bucket='+i+';focusId=\'\';discover()">'+n+' '+list.filter(v=>decision(v)===i).length+'</button>').join('')+'</div>'+
  '<div class="digLayout"><div><section class="digCard">'+(d?'<div class="digInfo"><div><small>'+esc(d.artist)+'</small><h2>'+esc(d.title)+'</h2></div>'+playLink(d)+'</div>'+
- '<div id="digFilm"></div><div class="digListen"><span>'+esc(d.genre)+'</span>'+(d.url?'<button onclick="trySong()">▶ ここで試聴</button>':'原曲リンク未確認')+'</div>'+
+ (d.why?'<p class="sub" style="margin:6px 0">'+(d.added?'新着 '+esc(d.added)+'　':'')+esc(d.why)+'</p>':'')+'<div id="digFilm"></div><div class="digListen"><span>'+esc(d.genre)+'</span>'+(d.url?'<button onclick="trySong()">▶ ここで試聴</button>':'原曲リンク未確認')+'</div>'+
  (bucket===3?'<button class="digEdit" onclick="edit(knownSong(pool.find(v=>v.id===focusId)).id)">'+esc(goalLabel(knownSong(d)))+'　キー・詳細を編集 ›</button>':
  '<div class="goalBlock"><b>＋ 覚えたい</b>'+goalButtons('learnTrack')+'</div><div class="digVotes"><button onclick="judge(0)">＋ 歌える</button><button '+(bucket===1?'disabled':'')+' onclick="judge(2)">保留</button><button '+(bucket===2?'disabled':'')+' onclick="judge(3)">興味なし</button></div>'+(bucket?'<button onclick="judge(4)">未判定に戻す</button>':'')):
  '<p>この条件の「'+labels[bucket]+'」はありません。</p><button onclick="facet=\'\';bucket=0;discover()">未判定の全曲を見る</button>')+'</section>'+
@@ -1119,7 +1121,7 @@ async function pullRemote(){
   if(ok){saveBase();refreshSend();toast('GitHubから '+added+'曲を追加・'+updated+'曲を更新しました')}
  }catch{}finally{pulling=false}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullRemote()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pullRemote();pullDiscover()}});
 // この端末で足した・直した・消した曲を、Claude宛てのメールでGitHubの正本へ送る（メールは定期作業が拾ってdata.jsonに反映する）
 const sentKey='tuna-songbook.pages.v1.sent';
 function pendingChanges(){
@@ -1164,5 +1166,5 @@ try{
 
 data=x;rev++;saved();el('dlg').close();el('keys').close();if(keep&&mode===4)paint();else draw();toast(msg);return true}catch{el('sync').innerText='保存失敗';alert('端末に保存できません。ブラウザの保存設定と空き容量を確認してください。')}finally{busy=false}}
 window.onhashchange=()=>{if(location.hash==='#learn'){if(mode===2)audio.pause();mode=0;filter=0;goalFilter='すべて';term=person=relation=fmtFilter='';mark='○';draw();return}if(location.hash==='#singable'||formatHash()){if(mode===2)audio.pause();mode=0;fmtFilter=formatHash();mark='○';person=relation='';filter=fmtFilter?-1:1;term='';draw();return}let m=location.hash==='#discover'?5:listenHash()?4:location.hash==='#keys'?3:0;if(m!==mode&&(m||mode===5||mode===4||mode===3)){if(mode===2)audio.pause();mode=m;term='';filter=-1;draw()}}
-load();window.onfocus=()=>{if(mode!==4&&rev>0&&!el('goalDialog').open&&!el('removeSong').open&&!el('dlg').open&&!el('keys').open&&!busy&&rev>=0)load()}
+load();pullDiscover();window.onfocus=()=>{if(mode!==4&&rev>0&&!el('goalDialog').open&&!el('removeSong').open&&!el('dlg').open&&!el('keys').open&&!busy&&rev>=0)load()}
 </script></html>
