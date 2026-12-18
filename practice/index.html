@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>フェイクとライトミックス練習帳</title>
-<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、フェイクの型を数字で並べてスマホから音を鳴らして真似できる型帳がある。キー・テンポ・リズム（8分・16分・3連・6連）を選び、ランダムなお題も作れる。暗い画面のボイトレ・発声練習アプリ。">
+<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、伴奏ループの上でフェイクのお手本を聴いて次の2小節で真似る練習がある。雰囲気（明るい・切ない・黒っぽい・妖しい）と使う場面を選び、音の上がり下がりを線で見せる。ボイトレ・発声練習アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -37,8 +37,8 @@ section.v{display:none}section.v.on{display:block}
 </style>
 <header>
 <h1>フェイクとライトミックス練習帳</h1>
-<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは音を鳴らして真似る型帳です。</p>
-<nav><button id="t1" class="on">ライトミックス</button><button id="t2">フェイク型帳</button></nav>
+<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。</p>
+<nav><button id="t1" class="on">ライトミックス</button><button id="t2">フェイク</button></nav>
 </header>
 <main>
 
@@ -105,61 +105,59 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .ctl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button.on{background:var(--ink);color:var(--bg)}
-.cell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.cell:first-child{border-top:0}
-.deg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.deg span{min-width:34px;height:34px;padding:0 6px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums}
-.deg span.hi{background:var(--acc);border-color:var(--acc);color:#fff}
-.deg span.tg{outline:2px solid var(--sup)}
-.cname{font-weight:700}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+#who{font-size:30px;font-weight:900;line-height:1.1}
+#who.me{color:var(--acc)}#who.model{color:var(--sup)}
+#shape{width:100%;height:200px;display:block;margin-top:8px}
+#shape circle{fill:var(--mut);transition:r .05s}
+#shape circle.hi{fill:var(--acc)}
+#shape circle.end{stroke:var(--sup);stroke-width:3}
+#shape polyline{fill:none;stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+#shape text{fill:var(--mut);font-size:12px}
+.bigbtn{display:flex;gap:8px;margin-top:10px}.bigbtn button{flex:1;min-height:56px;font-size:18px}
 </style>
+<div class="stage">
+<div id="who">止まっています</div>
+<div class="note" id="whoSub">スタートを押すと伴奏が鳴ります。最初の2小節でお手本、次の2小節があなたの番。これをくり返します。</div>
+<svg id="shape" role="img" aria-label="フェイクの音の上がり下がり"></svg>
+<div class="bigbtn"><button class="go" id="fStart">スタート</button><button id="fNext">次の型</button><button id="fStop">止める</button></div>
+</div>
+
+<div class="card">
+<h3>雰囲気</h3>
+<div class="chips" id="moods"></div>
+<p class="note" id="moodInfo" style="margin:8px 0 0"></p>
+</div>
+
+<div class="card">
+<h3>使う場面</h3>
+<div class="chips" id="scenes"></div>
+<p class="note" id="sceneInfo" style="margin:8px 0 0"></p>
+</div>
+
 <div class="card">
 <h3>設定</h3>
 <div class="ctl">
-<label>キー（1の音）<select id="key"></select></label>
+<label>キー<select id="key"></select></label>
 <label>高さ<select id="oct"><option value="3">低め</option><option value="4" selected>ふつう</option><option value="5">高め</option></select></label>
 <label>テンポ BPM<select id="bpm"></select></label>
-<label>リズム<select id="sub"><option value="2">8分</option><option value="4" selected>16分</option><option value="3">3連</option><option value="6">6連</option></select></label>
+<label>細かさ<select id="sub"><option value="2">8分</option><option value="4" selected>16分</option><option value="3">3連</option><option value="6">6連</option></select></label>
 </div>
 <div class="row" style="margin-top:10px">
 <label class="row"><input type="checkbox" id="slow" style="width:22px;height:22px"> 半分の速さ</label>
-<label class="row"><input type="checkbox" id="loop" style="width:22px;height:22px"> くり返す</label>
-<label class="row"><input type="checkbox" id="count" checked style="width:22px;height:22px"> カウント4つ</label>
-<button id="stopAll">止める</button>
+<label class="row"><input type="checkbox" id="nums" style="width:22px;height:22px"> 数字も出す</label>
 </div>
-</div>
-
-<div class="card">
-<h3>音階を選ぶ</h3>
-<div class="chips" id="scales"></div>
-<p id="scaleInfo" style="margin:10px 0 0"></p>
-<p class="note">数字は「キーの音を1」とした段。^は1つ上の高さ、_は1つ下。緑の枠が着地の音です。</p>
-</div>
-
-<div class="card">
-<h3>型</h3>
-<div id="cells"></div>
-</div>
-
-<div class="card">
-<h3>お題を作る</h3>
-<p class="note">選んだ音階から、下がり中心の長いフェイクを作ります。聴いて真似る→自分で崩す、の順で。</p>
-<div class="row">
-<label>音の数 <select id="glen"><option>6</option><option selected>8</option><option>12</option><option>15</option><option>16</option></select></label>
-<label>着地 <select id="gend"><option value="0">1</option><option value="m3">3</option><option value="5">5</option></select></label>
-<button class="go" id="gen">お題</button>
-</div>
-<div id="genOut" style="margin-top:10px"></div>
+<p class="note">設定の変更は次のお手本から反映されます。フェイクが1小節に入りきらない時は、細かさを自動で上げます。</p>
 </div>
 
 <div class="card">
 <h3>練習の順番</h3>
 <ol style="margin:0;padding-inline-start:1.3em">
-<li>半分の速さで鳴らし、母音1つ（「ア」か「ウ」）で正確に。</li>
-<li>普通の速さ。音が転ばなければ16分→6連へ。</li>
-<li>型を2つつなげる。つなぎ目の音を揃える。</li>
-<li>歌う曲のキーに合わせ、サビ終わりなど実際の場所に入れてみる。</li>
+<li>「半分の速さ」で、お手本の形（線の上がり下がり）を見ながら「ア」で真似る。</li>
+<li>普通の速さに戻す。転ばなくなったら細かさを上げる。</li>
+<li>同じ型のまま、自分でリズムや音を1つ変えて崩してみる。</li>
+<li>歌う曲のキーに合わせて、実際の場面（サビ終わりなど）で使う。</li>
 </ol>
 </div>
 </section>
@@ -178,7 +176,7 @@ function click(t,acc){const c=actx(),o=c.createOscillator(),g=c.createGain();o.f
 
 /* tabs */
 const tabs=[['t1','v1'],['t2','v2']];
-tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});stopAll()});
+tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});if(window.fstopRef)window.fstopRef();else stopAll();if(v==='v2')setTimeout(()=>window.prevRef&&window.prevRef(),0)});
 
 /* ---------- light mix ---------- */
 const steps=[
@@ -230,53 +228,84 @@ $('logClear').onclick=()=>{mem=mem.filter(x=>x.d!==today());save(mem);draw()};
 draw();
 
 /* ---------- fake ---------- */
-const S={'1':0,'b2':1,'2':2,'b3':3,'3':4,'4':5,'b5':6,'5':7,'b6':8,'6':9,'b7':10,'7':11};
-const semi=d=>{let o=0;while(d[0]==='^'){o+=12;d=d.slice(1)}while(d[0]==='_'){o-=12;d=d.slice(1)}return S[d]+o};
-const scales=[
-{id:'mp',n:'メジャー・ペンタ',deg:['1','2','3','5','6'],info:'明るい曲の定番。5つの音だけなので外れにくく、J-POPのフェイクの土台。まずはここから。'},
-{id:'np',n:'マイナー・ペンタ',deg:['1','b3','4','5','b7'],info:'切ない・R&B寄り。暗めの曲や、明るい曲でも「泣き」を入れたい時に。'},
-{id:'bl',n:'ブルース',deg:['1','b3','4','b5','5','b7'],info:'マイナー・ペンタに♭5を足した形。♭5は通り道として一瞬だけ使うと黒っぽくなる。'},
-{id:'mj',n:'メジャー（ドレミ）',deg:['1','2','3','4','5','6','7'],info:'7つ全部。ペンタより滑らかにつながるが、4と7は長く伸ばすと浮きやすい。'},
-{id:'hm',n:'ハーモニック・マイナー',deg:['1','2','b3','4','5','b6','7'],info:'♭6から7への広い1歩が特徴。妖しさ・クラシカルな響き。マイナー曲の盛り上がりに。'}];
-const cells={
-mp:[['下りの基本','5 3 2 1'],['6から下り','6 5 3 2 1'],['上から6連','^1 6 5 3 2 1'],['ターン','2 3 2 1'],['ひっかけて下りる','3 2 3 5 3 2 1'],['上がって下りる（9）','3 5 6 ^1 6 5 3 2 1'],['高い2から（9）','^2 ^1 6 5 6 5 3 2 1'],['長い下り（12）','^3 ^2 ^1 6 5 3 2 1 _6 _5 _6 1'],['15連','^5 ^3 ^2 ^1 6 ^1 6 5 3 5 3 2 1 2 1']],
-np:[['下りの基本','5 4 b3 1'],['b7から','b7 5 4 b3 1'],['上から6連','^1 b7 5 4 b3 1'],['下で回る','b3 4 b3 1 _b7 1'],['上がって下りる（9）','4 5 b7 ^1 b7 5 4 b3 1'],['長い下り（12）','^b3 ^1 b7 5 4 b3 4 b3 1 _b7 _5 1']],
-bl:[['♭5を通る','5 b5 4 b3 1'],['往復','b3 4 b5 5 b5 4 b3 1'],['上から','^1 b7 5 b5 4 b3 1'],['上で揺れる（10）','b7 ^1 b7 5 b5 5 b5 4 b3 1']],
-mj:[['7で回る','3 2 1 _7 1'],['5から順に','5 4 3 2 1'],['1オクターブ下り','^1 7 6 5 4 3 2 1'],['ひっかけ','4 3 2 3 1'],['上で回る（9）','^2 ^1 7 ^1 6 5 4 3 1']],
-hm:[['♭6で回る','5 b6 5 4 b3 2 1'],['7で回る','b3 2 1 _7 1'],['1オクターブ下り','^1 7 b6 5 4 b3 2 1'],['広い1歩','4 5 b6 7 ^1 7 b6 5']]};
-let sc='mp';
+const moods=[
+{id:'br',n:'明るい',sc:[0,2,4,7,9],A:[7,11,14],B:[0,4,7],info:'J-POPの定番。外れにくい5つの音だけで組む（メジャー・ペンタ）。'},
+{id:'se',n:'切ない',sc:[0,3,5,7,10],A:[10,14,17],B:[0,3,7],info:'R&B寄りの泣き。暗い曲や、明るい曲でも切なくしたい所に（マイナー・ペンタ）。'},
+{id:'bk',n:'黒っぽい',sc:[0,3,5,6,7,10],A:[5,9,12,15],B:[0,4,7,10],info:'ブルースの音を1つ足した形。一瞬通る濁りがソウルっぽさになる。'},
+{id:'ay',n:'妖しい',sc:[0,2,3,5,7,8,11],A:[7,11,14,17],B:[0,3,7],info:'クラシカルで妖しい響き。マイナー曲の盛り上がりに（ハーモニック・マイナー）。'}];
+const scenes=[
+{id:'sh',n:'サビ終わりの締め',info:'言葉の最後を下りながら主音に着地させる。一番よく使う形。',pat:[[2,1,0],[3,2,1,0],[4,3,2,1,0],[5,4,3,2,1,0],[3,2,3,2,1,0]]},
+{id:'lt',n:'伸ばした後に下りる',info:'高い音を伸ばしてから、最後に一気に下りる。',hold:1,pat:[[4,3,2,1,0],[5,4,3,2,1,0],[6,5,4,3,2,1,0],[7,6,5,4,3,2,1,0]]},
+{id:'hk',n:'語尾のひっかけ',info:'着地の前に隣の音へ一瞬ひっかける。短くて品がいい。',pat:[[1,2,1,0],[2,1,2,0],[1,0,-1,0],[2,3,2,1,0]]},
+{id:'lg',n:'間を埋める長いフェイク',info:'曲の間奏前やラストで、長く回して埋める。毎回ちがう形が出ます。',gen:1}];
+let md='br',scn='sh',pi=0,cur=null;
+$('moods').innerHTML=moods.map(m=>'<button data-m="'+m.id+'">'+m.n+'</button>').join('');
+$('scenes').innerHTML=scenes.map(m=>'<button data-s="'+m.id+'">'+m.n+'</button>').join('');
+const mark=()=>{[...$('moods').children].forEach(b=>b.classList.toggle('on',b.dataset.m===md));[...$('scenes').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scn));
+$('moodInfo').textContent=moods.find(x=>x.id===md).info;$('sceneInfo').textContent=scenes.find(x=>x.id===scn).info};
+$('moods').onclick=e=>{const m=e.target.dataset.m;if(!m)return;md=m;mark();cur=null;preview()};
+$('scenes').onclick=e=>{const m=e.target.dataset.s;if(!m)return;scn=m;pi=0;mark();cur=null;preview()};
 $('key').innerHTML=jp.map((n,i)=>'<option value="'+i+'">'+n+'（'+names[i]+'）</option>').join('');
-let bo='';for(let b=60;b<=160;b+=4)bo+='<option'+(b===88?' selected':'')+'>'+b+'</option>';$('bpm').innerHTML=bo;
+let bo='';for(let b=60;b<=140;b+=4)bo+='<option'+(b===84?' selected':'')+'>'+b+'</option>';$('bpm').innerHTML=bo;
 const rootM=()=>12*(+$('oct').value+1)+(+$('key').value);
-const dur=()=>60/(+$('bpm').value)/(+$('sub').value)*($('slow').checked?2:1);
-const drawScales=()=>{$('scales').innerHTML=scales.map(s=>'<button data-s="'+s.id+'"'+(s.id===sc?' class="on"':'')+'>'+s.n+'</button>').join('');const s=scales.find(x=>x.id===sc);$('scaleInfo').innerHTML='<b>'+s.deg.join(' ')+'</b>　'+s.info;
-$('cells').innerHTML=cells[sc].map((c,i)=>{const d=c[1].split(' ');return '<div class="cell"><div><div class="cname">'+c[0]+'　<span class="note">'+d.length+'音</span></div><div class="deg" id="c'+i+'">'+d.map((x,j)=>'<span'+(j===d.length-1?' class="tg"':'')+'>'+x+'</span>').join('')+'</div></div><button class="go" data-c="'+i+'">鳴らす</button></div>'}).join('')};
-$('scales').onclick=e=>{const s=e.target.dataset.s;if(!s)return;sc=s;stopAll();drawScales()};
-function play(seq,boxId){stopAll();const c=actx(),d=dur(),r=rootM();let t=c.currentTime+.05;
-const beat=60/(+$('bpm').value)*($('slow').checked?2:1);
-if($('count').checked){for(let k=0;k<4;k++)click(t+k*beat,k===0);t+=4*beat}
-const box=$(boxId),spans=box?[...box.children]:[];
-seq.forEach((x,i)=>{const m=r+semi(x);tone(m,t+i*d,d*(i===seq.length-1?3:1));
-setTimeout(()=>{spans.forEach(s=>s.classList.remove('hi'));spans[i]&&spans[i].classList.add('hi')},(t+i*d-c.currentTime)*1000)});
-const total=(t-c.currentTime)+seq.length*d+d*2;
-loopT=setTimeout(()=>{spans.forEach(s=>s.classList.remove('hi'));if($('loop').checked)play(seq,boxId)},total*1000)}
-$('cells').onclick=e=>{const i=e.target.dataset.c;if(i===undefined)return;play(cells[sc][+i][1].split(' '),'c'+i)};
-$('stopAll').onclick=()=>{stopAll();document.querySelectorAll('.deg span.hi').forEach(s=>s.classList.remove('hi'))};
-['key','oct','bpm','sub'].forEach(i=>$(i).onchange=stopAll);
-
-const lab=v=>{for(const k in S){for(const p of ['','^','_','^^']){if(semi(p+k)===v)return p+k}}return String(v)};
-let gseq=[];
-$('gen').onclick=()=>{const s=scales.find(x=>x.id===sc);const pool=[];[-12,0,12,24].forEach(o=>s.deg.forEach(d=>pool.push(S[d]+o)));pool.sort((a,b)=>a-b);
-const n=+$('glen').value,end=$('gend').value;
-const tgt=end==='0'?0:end==='5'?7:(s.deg.includes('3')?4:3);
-let i=pool.indexOf(tgt);const rev=[pool[i]];let prev=0;
-for(let k=1;k<n;k++){const r=Math.random();let step=(r<.6||prev===-1)?1:r<.9?-1:2;
-if(i+step>=pool.length||pool[i+step]-tgt>14)step=-1;if(rev.length>=3&&pool[i+step]===rev[rev.length-2]&&rev[rev.length-1]===rev[rev.length-3])step=step>0?2:1;if(i+step>=pool.length||pool[Math.max(0,i+step)]-tgt>14)step=-1;if(i+step<0)step=1;i+=step;prev=step;rev.push(pool[i])}
-const seq=rev.reverse();
-gseq=seq.map(lab);
-$('genOut').innerHTML='<div class="deg" id="gbox">'+gseq.map((x,j)=>'<span'+(j===gseq.length-1?' class="tg"':'')+'>'+x+'</span>').join('')+'</div><div class="row" style="margin-top:8px"><button class="go" id="gplay">鳴らす</button></div>';
-$('gplay').onclick=()=>play(gseq,'gbox')};
-drawScales();
+const pool=m=>{const p=[];[-12,0,12,24].forEach(o=>m.sc.forEach(d=>p.push(d+o)));return p.sort((a,b)=>a-b)};
+function genIdx(n){let i=0;const rev=[0];let prev=0;for(let k=1;k<n;k++){const r=Math.random();let st=(r<.6||prev===-1)?1:r<.9?-1:2;if(i+st>9)st=-1;if(i+st<-2)st=1;
+if(rev.length>=3&&i+st===rev[rev.length-2]&&rev[rev.length-1]===rev[rev.length-3])st=st>0?2:1;i+=st;prev=st;rev.push(i)}return rev.reverse()}
+function makePhrase(){const m=moods.find(x=>x.id===md),sc=scenes.find(x=>x.id===scn),p=pool(m),z=p.indexOf(0);
+let idx=sc.gen?genIdx([12,14,15,16][Math.floor(Math.random()*4)]):sc.pat[pi%sc.pat.length];
+return {semis:idx.map(k=>p[z+k]),hold:!!sc.hold}}
+const degName={0:'1',1:'b2',2:'2',3:'b3',4:'3',5:'4',6:'b5',7:'5',8:'b6',9:'6',10:'b7',11:'7'};
+const dn=v=>{const o=Math.floor(v/12),r=((v%12)+12)%12;return (o>0?'^':o<0?'_':'')+degName[r]};
+function drawShape(ph){const svg=$('shape'),W=svg.clientWidth||340,H=200,n=ph.semis.length;
+const lo=Math.min(...ph.semis),hi=Math.max(...ph.semis),span=Math.max(7,hi-lo);
+const x=i=>24+(W-48)*(n===1?.5:i/(n-1)),y=v=>H-30-(H-60)*(v-lo)/span;
+const pts=ph.semis.map((v,i)=>x(i)+','+y(v)).join(' ');
+svg.setAttribute('viewBox','0 0 '+W+' '+H);
+svg.innerHTML='<polyline points="'+pts+'"/>'+ph.semis.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===0&&ph.hold?11:8)+'"'+(i===n-1?' class="end"':'')+'/>'+($('nums').checked?'<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+dn(v)+'</text>':'')).join('')}
+const preview=()=>{if(!cur)cur=makePhrase();drawShape(cur)};
+$('nums').onchange=preview;
+/* sounds */
+function voice(m,t,d,glide){const c=actx(),o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+o.type='sawtooth';o2.type='triangle';f.type='lowpass';f.frequency.value=1500;f.Q.value=1.2;
+const fr=hz(m);if(glide){o.frequency.setValueAtTime(glide,t);o.frequency.exponentialRampToValueAtTime(fr,t+.03);o2.frequency.setValueAtTime(glide,t);o2.frequency.exponentialRampToValueAtTime(fr,t+.03)}else{o.frequency.value=fr;o2.frequency.value=fr}
+lfo.frequency.value=5.5;lg.gain.value=d>.4?fr*.012:0;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.setValueAtTime(.16,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);
+o.connect(f);o2.connect(f);f.connect(g).connect(c.destination);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+d+.02);live.push(x)})}
+function pad(ns,t,d){const c=actx();ns.forEach(n=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='triangle';o.frequency.value=hz(n);f.type='lowpass';f.frequency.value=900;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.08);g.gain.setValueAtTime(.045,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+d);live.push(o)})}
+function bass(n,t,d){const c=actx(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(n);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.02,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d);live.push(o)}
+let nb=null;function noise(){if(nb)return nb;const c=actx();nb=c.createBuffer(1,c.sampleRate*.3,c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return nb}
+function hit(t,kind){const c=actx();if(kind==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.16);live.push(o);return}
+const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise();f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?7000:1800;const v=kind==='h'?.05:.14,d=kind==='h'?.04:.12;
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(c.destination);s.start(t);s.stop(t+d);live.push(s)}
+function drums(t,beat){for(let b=0;b<4;b++){const tb=t+b*beat;hit(tb,b%2?'s':'k');hit(tb,'h');hit(tb+beat/2,'h')}}
+let running=false,nextT=0,schedT=null,uiT=[];
+const say=(w,cls,sub)=>{$('who').textContent=w;$('who').className=cls||'';$('whoSub').textContent=sub||''};
+function cycle(t,first){const c=actx(),m=moods.find(x=>x.id===md),r=rootM();
+const beat=60/(+$('bpm').value)*($('slow').checked?2:1),bar=beat*4;
+if(!cur)cur=makePhrase();const ph=cur;drawShape(ph);
+if(first){pad(m.B.map(x=>x+r-12),t,bar);bass(r-24,t,bar);drums(t,beat);uiT.push(setTimeout(()=>say('準備','', '次の小節からお手本'),Math.max(0,(t-c.currentTime)*1000)));t+=bar}
+for(let h=0;h<2;h++){const s=t+h*2*bar;
+pad(m.A.map(x=>x+r-12),s,bar);bass(r-24+m.A[0]%12,s,bar);drums(s,beat);
+pad(m.B.map(x=>x+r-12),s+bar,bar);bass(r-24,s+bar,bar);drums(s+bar,beat)}
+/* phrase: ends at start of bar2 */
+let sub=+$('sub').value,n=ph.semis.length,holdBeats=ph.hold?2:0;
+const avail=(4-holdBeats)*beat;let d=beat/sub;
+while((n-(ph.hold?1:0)-1)*d>avail-.001&&sub<8){sub=sub<4?4:sub<6?6:8;d=beat/sub}
+const land=t+bar;const times=[];
+for(let i=n-1;i>=0;i--){if(i===n-1)times[i]=land;else times[i]=times[i+1]-d}
+if(ph.hold){times[0]=t;}
+ph.semis.forEach((v,i)=>{const st=times[i],du=i===n-1?beat*1.6:(ph.hold&&i===0?(times[1]-t):d*1.05);voice(r+v,st,du,i>0&&!ph.hold?null:null);
+uiT.push(setTimeout(()=>{const cs=[...$('shape').querySelectorAll('circle')];cs.forEach(x=>x.classList.remove('hi'));cs[i]&&cs[i].classList.add('hi')},Math.max(0,(st-c.currentTime)*1000)))});
+uiT.push(setTimeout(()=>say('お手本を聴く','model',moods.find(x=>x.id===md).n+'・'+scenes.find(x=>x.id===scn).n+(sub!==+$('sub').value?'（細かさを自動で上げています）':'')),Math.max(0,(t-c.currentTime)*1000)));
+uiT.push(setTimeout(()=>{say('あなたの番','me','同じ形で「ア」から。線を見ながら');[...$('shape').querySelectorAll('circle')].forEach(x=>x.classList.remove('hi'))},Math.max(0,(t+2*bar-c.currentTime)*1000)));
+return t+4*bar}
+function loop(first){if(!running)return;const c=actx();const end=cycle(nextT,first);nextT=end;schedT=setTimeout(()=>loop(false),Math.max(0,(end-c.currentTime-.35)*1000))}
+const fstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);uiT=[];stopAll();say('止まっています','','スタートを押すと伴奏が鳴ります。最初の2小節でお手本、次の2小節があなたの番。');[...$('shape').querySelectorAll('circle')].forEach(x=>x.classList.remove('hi'))};
+$('fStart').onclick=()=>{fstop();running=true;nextT=actx().currentTime+.15;loop(true)};
+$('fStop').onclick=fstop;
+$('fNext').onclick=()=>{const sc=scenes.find(x=>x.id===scn);pi++;cur=null;if(!running)preview();else{cur=makePhrase();drawShape(cur)}};
+window.fstopRef=fstop;window.prevRef=preview;mark();preview();
 }
 </script>
 </body>
