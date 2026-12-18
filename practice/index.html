@@ -54,6 +54,8 @@ section.v{display:none}section.v.on{display:block}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .step:first-child{border-top:0}
 .step b.n{width:40px;height:40px;border-radius:50%;background:var(--sup);color:#fff;display:grid;place-items:center;font-size:18px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--mut);vertical-align:2px}
+.gb{display:none}.gb.on{display:block}
 .big{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .goal{display:flex;gap:6px;flex-wrap:wrap}
 .goal button.on{background:var(--sup);color:#fff;border-color:var(--sup)}
@@ -268,14 +270,15 @@ tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.to
 
 /* ---------- light mix ---------- */
 const steps=[
-['リップロールかストロー（1分）','唇をぶるぶる、またはストローをくわえて「ウー」。低い所から高い所へ、ゆっくり上下にサイレン。喉に力を入れずに声をつなぐ準備です。'],
-['「ウ」で軽く上下（2分）','基準音から5音上がって下りる（1-2-3-4-5-4-3-2-1）。母音は「ウ」か「オ」の狭め。ネイ系は使わない。音量は会話より少し小さめで、軽さを優先。'],
-['持続タイマー（4→8→12→16秒）','下の持続タイマーで、ATSUSHIくらいの軽さのまま伸ばす。保てたら秒数を上げ、崩れたら1段戻す。'],
-['小さく→少し大きく→小さく（8秒）','同じ軽さのまま、音量だけゆっくり上げて下げる。途中で裏返ったり重くなったりしないかを確認。'],
-['実際の曲で1フレーズ','今日歌う曲のライトミックスの所を、まず「ウ」で、次に歌詞で。歌詞にした瞬間に崩れるかを見る。'],
-['曲を通す','1曲通して、崩れた場所を下の記録に残す。崩れが増えてきたら今日の持続練習は終わり。']
+['リップロールかストロー（1分）','唇をぶるぶる、またはストローをくわえて「ウー」。ガイドの音を追いかけて、低い所から高い所へゆっくり上下にサイレン。喉に力を入れずに声をつなぐ準備です。','siren','音に合わせる'],
+['「ウ」で軽く上下（2分）','伴奏に合わせて5音上がって下りる（1-2-3-4-5-4-3-2-1）。1回ごとに半音ずつ上がり、途中で折り返して下がります。母音は「ウ」か「オ」の狭め。ネイ系は使わない。音量は会話より少し小さめで、軽さを優先。','scale','音に合わせる'],
+['持続タイマー（4→8→12→16秒）','下の持続タイマーで、ATSUSHIくらいの軽さのまま伸ばす。保てたら秒数を上げ、崩れたら1段戻す。','timer','タイマー'],
+['小さく→少し大きく→小さく（8秒×6回）','ガイドの音が8秒かけて膨らんで消えます。同じ軽さのまま、音量だけそれに合わせる。途中で裏返ったり重くなったりしないかを確認。','swell','音に合わせる'],
+['実際の曲で1フレーズ','今日歌う曲のライトミックスの所を、まず「ウ」で、次に歌詞で。歌詞にした瞬間に崩れるかを見る。','none','カラオケの曲で'],
+['曲を通す','1曲通して、崩れた場所を下の記録に残す。崩れが増えてきたら今日の持続練習は終わり。','none','カラオケの曲で']
 ];
-$('steps').innerHTML=steps.map((s,i)=>'<div class="step"><b class="n">'+(i+1)+'</b><div><b>'+s[0]+'</b><div class="note" style="color:inherit">'+s[1]+'</div></div></div>').join('');
+$('steps').innerHTML=steps.map((s,i)=>'<div class="step"><b class="n">'+(i+1)+'</b><div><b>'+s[0]+'</b> <span class="tag">'+s[3]+'</span><div class="note" style="color:inherit">'+s[1]+'</div>'+
+(s[2]==='timer'?'<div class="row" style="margin-top:8px"><button data-jump="1">持続タイマーへ</button></div>':s[2]==='none'?'':'<div class="row" style="margin-top:8px"><button class="go" data-g="'+s[2]+'">音を鳴らす</button><button data-gs="1">止める</button></div><div class="bar gb" id="gb_'+s[2]+'"><i></i></div><div class="note" id="gt_'+s[2]+'"></div>')+'</div></div>').join('');
 
 const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const jp=['ド','ド#','レ','レ#','ミ','ファ','ファ#','ソ','ソ#','ラ','ラ#','シ'];
@@ -292,6 +295,26 @@ const tick=()=>{const s=(performance.now()-t0)/1000;lastSec=s;$('clock').textCon
 $('lmStart').onclick=()=>{cancelAnimationFrame(raf);t0=performance.now();tick()};
 $('lmStop').onclick=()=>{cancelAnimationFrame(raf)};
 
+let gT=[],gRaf=0,gKind=null;
+const gStop=()=>{gT.forEach(clearTimeout);gT=[];cancelAnimationFrame(gRaf);stopAll();document.querySelectorAll('.gb').forEach(b=>b.classList.remove('on'));if(gKind)$('gt_'+gKind).textContent='';gKind=null};
+function glide(m0,m1,t,d,vol){const c=actx(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(hz(m0),t);o.frequency.exponentialRampToValueAtTime(hz(m1),t+d);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.2);g.gain.setValueAtTime(vol,t+d-.2);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d);live.push(o)}
+function swellTone(m,t,d){const c=actx(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz(m);
+g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.06,t+1);g.gain.linearRampToValueAtTime(.3,t+d/2);g.gain.linearRampToValueAtTime(.06,t+d-1);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d);live.push(o)}
+function softPad(ns,t,d){const c=actx();ns.forEach(n=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.04,t+.1);g.gain.setValueAtTime(.04,t+d-.15);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d);live.push(o)})}
+function gStart(kind){gStop();gKind=kind;const c=actx(),t0=c.currentTime+.1,base=+$('lmNote').value;let total=0;const msgs=[];
+if(kind==='siren'){const lo=base-12,hi=base+5,per=10;total=60;for(let k=0;k<6;k++){glide(lo,hi,t0+k*per,per/2,.18);glide(hi,lo,t0+k*per+per/2,per/2,.18)}
+msgs.push([0,'低い所から高い所へ、ゆっくり追いかける'])}
+if(kind==='scale'){const pat=[0,2,4,5,7,5,4,2,0],nd=.45,round=pat.length*nd+1.5;const n=Math.floor(120/round),half=Math.ceil(n/2);total=n*round;
+for(let k=0;k<n;k++){const st=base-7+(k<half?k:2*half-1-k),t=t0+k*round;softPad([st-12,st-8,st-5],t,round-.2);pat.forEach((p,j)=>tone(st+p,t+j*nd,nd*.95,.2,'sine'));
+msgs.push([k*round,(k<half?'上がっていく':'下がっていく')+'　'+(k+1)+' / '+n+'回目　'+nn(st)+'から'])}}
+if(kind==='swell'){const per=12;total=per*6;for(let k=0;k<6;k++){const m=base+[0,1,2,2,1,0][k];swellTone(m,t0+k*per,8);msgs.push([k*per,(k+1)+' / 6回目　8秒かけて膨らんで消える（'+nn(m)+'）'],[k*per+8,'休み（4秒）'])}}
+$('gb_'+kind).classList.add('on');
+msgs.forEach(([s,m])=>gT.push(setTimeout(()=>{if(gKind===kind)$('gt_'+kind).textContent=m},s*1000+100)));
+gT.push(setTimeout(()=>{gStop()},total*1000+300));
+const bar=$('gb_'+kind).firstElementChild;const tick=()=>{const e=c.currentTime-t0;bar.style.width=Math.min(100,e/total*100)+'%';const rest=Math.max(0,Math.ceil(total-e));bar.title=rest+'秒';gRaf=requestAnimationFrame(tick)};tick()}
+window.gStopRef=()=>gStop();
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)gStart(b.dataset.g);else if(b.dataset.gs)gStop();else if(b.dataset.jump)$('lmStart').scrollIntoView({behavior:'smooth',block:'center'})};
 const rates=[['ok','保てた'],['flip','裏返った'],['heavy','重くなった'],['tight','喉が詰まった'],['tired','疲れた・かすれた']];
 const fixes={
 flip:['裏返った（裏声に抜けた）','息の量を少しだけ減らし、音量を一段上げてみる。母音を「ウ」から「オ」寄りへ。'],
@@ -498,7 +521,7 @@ let nextT=0;
 const gstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);uiT=[];cancelAnimationFrame(raf);stopAll();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');draw()};
 $('gStart').onclick=()=>{gstop();running=true;nextT=actx().currentTime+.15;loop();cursor()};
 $('gStop').onclick=gstop;
-const prevStop=window.fstopRef;window.fstopRef=()=>{gstop();prevStop&&prevStop()};
+const prevStop=window.fstopRef;window.fstopRef=()=>{gstop();prevStop&&prevStop();window.gStopRef&&window.gStopRef()};
 addEventListener('resize',()=>draw());mark();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');
 }
 }
