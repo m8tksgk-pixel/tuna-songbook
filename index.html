@@ -30,7 +30,7 @@ nav{overflow-x:auto}nav button{flex:none}nav button:nth-child(2){font-weight:800
 .ready{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.ready label{font-weight:bold;font-size:12px;white-space:nowrap;margin-bottom:4px}.ready select{padding:9px 1px;font-size:13px}.formatRow{display:flex;flex-wrap:wrap;gap:4px 10px;font:12px Arial,sans-serif;color:#535348;margin-top:5px}.formatRow b{font-size:14px;color:#20231e}.sort{font-size:13px;padding:9px 5px}.joy{min-width:225px}.aux .formatRow{white-space:nowrap}.keytop>.sort{margin-bottom:5px}.line:has(.sort){flex-wrap:wrap}.line:has(.sort) #q{flex:1;min-width:128px}.info{overflow:visible}.track .services{white-space:normal}.track .formatRow{font-size:11px;gap:3px 7px}
 @media(max-width:680px){.line:has(.sort) #q{flex-basis:100%;max-width:none}.aux .formatRow{font-size:11px;gap:2px 6px}.formatRow b{font-size:12px}.ready select{appearance:none;text-align:center}.ready label{text-align:center}}
 .fmtTabs,.statusTabs{display:flex;gap:4px;margin:6px 0}.fmtTabs button,.statusTabs button{flex:auto;padding:10px 2px;font-size:clamp(11px,3vw,14px);white-space:nowrap;background:#eae9df}.fmtTabs small{display:block;font-size:12px;margin-top:3px}.fmtTabs button[aria-pressed=true]{background:#22251f;color:#fff}.statusTabs button{background:none;font-size:12px}.statusTabs button[aria-pressed=true]{color:#7f280b;background:#ffdfcf}.picker{display:flex;align-items:start;gap:8px;margin:10px 0}.picker details{flex:1;min-width:0}.picker summary{cursor:pointer;padding:10px 0;font-weight:bold}.picker button{font-size:12px;color:#725544}.picker details[open]+button{display:none}.picker select{font-size:14px;width:100%;padding:9px 2px}.personLine{font-size:13px;margin-top:6px;overflow-wrap:anywhere}.songHead{gap:10px}.songHead small{display:block;font-size:13px;color:#666;margin-top:5px;font-weight:400}.songHead h2{flex:1;min-width:0}#playOptions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}#playOptions details{margin-left:auto;border:none;padding:6px;font-size:12px}.picker .pair{grid-template-columns:repeat(2,minmax(0,1fr))}.picker select{min-width:0}.personLine{white-space:pre-wrap}
-.kgrid{grid-template-columns:minmax(78px,1fr) repeat(2,minmax(0,1fr));gap:6px}.kgrid select{height:43px;padding:0;text-align-last:center}.kgrid>span,.kgrid>button{white-space:nowrap;font-size:12px}
+.kgrid{grid-template-columns:minmax(78px,1fr) repeat(3,minmax(0,1fr));gap:6px}.kgrid select{height:43px;padding:0;text-align-last:center}.kgrid>span,.kgrid>button{white-space:nowrap;font-size:12px}
 #readiness .ready{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:5px;margin:14px 0 6px}
 #readiness .ready label{display:grid;grid-template-rows:22px 42px;align-items:center;text-align:center;line-height:1;margin:0;min-width:0;font-size:clamp(11px,3vw,13px)}
 #readiness .ready select{appearance:none;line-height:1.2;height:42px;margin:0;padding:0;text-align:center;text-align-last:center;width:100%;font:inherit;font-variant-numeric:tabular-nums}
@@ -132,7 +132,8 @@ nav{overflow-x:auto}nav button{flex:none}nav button:nth-child(2){font-weight:800
 .servicePill.unknown{color:#66665e;border:1px dashed #98998e;background:transparent}
 .servicePill.maybe{color:#805017;background:#ffe8bb}
 @media(max-width:680px){#rows .row{padding:7px 0}}
-.kgrid{grid-template-columns:minmax(66px,.78fr) repeat(2,minmax(0,1fr))}
+.kgrid{grid-template-columns:minmax(60px,.7fr) repeat(3,minmax(0,1fr))}
+.listKeys .duoKey{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding-top:2px}.duoKey>span:first-child{font-weight:700;color:#7a3f8f}
 .kgrid .pitchBox{position:relative;min-width:0;display:grid;container-type:inline-size}
 .kgrid .pitchBox select{height:48px;min-width:0;margin:0}
 .kgrid .pitchBox select.shown{color:transparent}
@@ -547,9 +548,9 @@ function matchingSongs(list){
  renderFormats(base)
  return base.filter(t=>!fmtFilter||readiness(t,fmtFilter)===mark)
 }
-const uses=['DAM','JOY','歌枠','歌ってみた'],moods=['通常','不調'],limits=[7,6,12,12];
+const uses=['DAM','JOY','歌枠','歌ってみた'],moods=['通常','不調','2人コラボ'],limits=[7,6,12,12];
 let use=0,mood=0,kid='',chosen='';
-const field=(u,m)=>'pitch'+[0,3,1,2][u]+[0,2][m], fmt=v=>!v?'―':v==='0'?'原キー':+v>0?'+'+v:v.replace('-','−');
+const field=(u,m)=>'pitch'+[0,3,1,2][u]+[0,2,1][m], fmt=v=>!v?'―':v==='0'?'原キー':+v>0?'+'+v:v.replace('-','−');
 function octKey(k){return k.replace('pitch','oct')}
 function lowered(t,k){return !!t[k]&&t[octKey(k)]==='-1'}
 function keyText(t,u,m){const k=field(u,m);return fmt(t[k])+(lowered(t,k)?' オク下':'')}
@@ -613,12 +614,13 @@ function listKeys(t,keys){
  return '<span class="listKeys">'+(shared?keys.slice(0,1):keys).map(u=>{
   const notes=moods.map((_,i)=>voiceNote(source,t[field(u,i)],lowered(t,field(u,i))))
   const service=shared?'<span class="sameServices">'+keys.map(k=>servicePill(t,k)).join('')+'</span>':servicePill(t,u)
-  return '<span class="machineKey">'+service+moods.map((label,i)=>{
+  const dk=field(u,2),duo=t[dk]?'<span class="duoKey"><span>2人コラボ</span><span class="keyValue"><strong>'+esc(fmt(t[dk]))+'</strong>'+(lowered(t,dk)?'<span class="octBadge">オク下</span>':'')+'</span>'+(notes[2]?'<span class="actualNote">'+notes[2]+'</span>':'')+'</span>':''
+  return '<span class="machineKey">'+service+moods.slice(0,2).map((label,i)=>{
    const k=field(u,i)
    const pair='<span>'+label+'</span><span class="keyValue"><strong>'+esc(fmt(t[k]))+'</strong>'+(lowered(t,k)?'<span class="octBadge">オク下</span>':'')
    const note=notes[i]
    return '<span class="keyPair">'+pair+'</span>'+(note?'<span class="actualNote" aria-label="移調後の最高音 '+note+'">'+note.replace('/','/<wbr>')+'</span>':'')+'</span>'
-  }).join('')+'</span>'
+  }).join('')+duo+'</span>'
  }).join('')+'</span>'
 }
 function keyPage(){
@@ -636,7 +638,7 @@ list=list.filter(t=>textMatches(t,term));
 el('count').textContent=uses[use]+' ・ '+moods[mood]+'　'+list.filter(t=>t[field(use,mood)]).length+' / '+list.length+' 曲設定済み　｜　タップで編集';
 el('rows').innerHTML=list.map(t=>{
 let val=t[field(use,mood)],open=' onclick="openKey(\''+t.id+'\')"';
-return '<div class="row"><button class="info"'+open+'><strong>'+esc(t.title)+'</strong><small>'+esc([t.artist,editionName(t)].filter(Boolean).join(' · '))+'</small>'+peakHTML(t)+'<small>'+moods.map((a,i)=>a+' '+esc(keyText(t,use,i))).join('　')+'</small>'+statusHTML(t)+'</button>'+playPair(t)+'<button class="keybtn '+(val?'':'blank')+'"'+open+'>'+esc(val?fmt(val):'未設定')+(lowered(t,field(use,mood))?'<br><small>オク下</small>':'')+'</button></div>'
+return '<div class="row"><button class="info"'+open+'><strong>'+esc(t.title)+'</strong><small>'+esc([t.artist,editionName(t)].filter(Boolean).join(' · '))+'</small>'+peakHTML(t)+'<small>'+moods.flatMap((a,i)=>i<2||t[field(use,i)]?[a+' '+esc(keyText(t,use,i))]:[]).join('　')+'</small>'+statusHTML(t)+'</button>'+playPair(t)+'<button class="keybtn '+(val?'':'blank')+'"'+open+'>'+esc(val?fmt(val):'未設定')+(lowered(t,field(use,mood))?'<br><small>オク下</small>':'')+'</button></div>'
 }).join('')||'<p class="empty">該当する曲はありません。</p>'
 }
 function highlight(k){chosen=k;for(let e of el('matrix').querySelectorAll('select'))e.classList.toggle('active',e.name===k)}
@@ -861,7 +863,7 @@ function player(){
 if(!data.queue.includes(current))current=data.queue[0]||'';
 let t=song(current);if(t)t=info(t);if(loaded!==current){audio.pause();audio.removeAttribute('src');loaded=current;if(clips.has(current))audio.src=clips.get(current)}
 if(!t){el('player').innerHTML='';return}
-el('player').innerHTML='<section class="live"><div class="line"><b>'+esc(t.title)+'</b><button class="end" onclick="next()">次の曲 →</button></div><p>歌枠　'+moods.map((m,i)=>m+' '+esc(keyText(t,2,i))).join('　')+'<br><small>音源は移調せず再生します。</small></p>'+playPair(t)+link(t.streamUrl,'歌枠オケ')+link(t.inst,'資料')+'<p>歌枠利用　'+esc(t.streamState||'未確認')+'</p>'+(t.rights||t.memo?'<button onclick="edit(current)">メモ・利用条件を開く</button>':'')+'<label>手元の音源を選択（このページを開いている間のみ）<input type="file" accept="audio/*" id="clip"></label><div id="deck"></div></section>';
+el('player').innerHTML='<section class="live"><div class="line"><b>'+esc(t.title)+'</b><button class="end" onclick="next()">次の曲 →</button></div><p>歌枠　'+moods.flatMap((m,i)=>i<2||t[field(2,i)]?[m+' '+esc(keyText(t,2,i))]:[]).join('　')+'<br><small>音源は移調せず再生します。</small></p>'+playPair(t)+link(t.streamUrl,'歌枠オケ')+link(t.inst,'資料')+'<p>歌枠利用　'+esc(t.streamState||'未確認')+'</p>'+(t.rights||t.memo?'<button onclick="edit(current)">メモ・利用条件を開く</button>':'')+'<label>手元の音源を選択（このページを開いている間のみ）<input type="file" accept="audio/*" id="clip"></label><div id="deck"></div></section>';
 el('clip').onchange=e=>{let f=e.target.files[0];if(!f)return;if(clips.has(current))URL.revokeObjectURL(clips.get(current));audio.src=URL.createObjectURL(f);clips.set(current,audio.src);el('deck').append(audio)};
 if(clips.has(current))el('deck').append(audio)
 }
@@ -885,7 +887,7 @@ function setupEdition(t){
  panel.innerHTML=''
  if(!options.length)return
  let old=t.version||'0'
- panel.innerHTML='<label>歌う版・キーの切り替え<select name="version">'+['未選択（共通）',...options.map(v=>v[0])].map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('')+'</select></label><small>版ごとに8個のキーを保存。未選択のキーも残ります。</small>'
+ panel.innerHTML='<label>歌う版・キーの切り替え<select name="version">'+['未選択（共通）',...options.map(v=>v[0])].map((v,i)=>'<option value="'+i+'">'+esc(v)+'</option>').join('')+'</select></label><small>版ごとに12個のキーを保存。未選択のキーも残ります。</small>'
  let select=form.elements.version
  select.value=old
  select.onchange=()=>{
@@ -1045,7 +1047,7 @@ const upgrade=function upgrade(book){
  return book
 };const valid=function valid(v){
 function validPitch(k,y){
- if(/^(?:v[0-2])?oct[0-3][02]$/.test(k))return y===''||y==='-1'
+ if(/^(?:v[0-2])?oct[0-3][012]$/.test(k))return y===''||y==='-1'
  const m=/^(?:v[0-2])?pitch([0-3])([0-2])$/.exec(k)
  if(!m)return !/^(?:v\d+)?pitch/.test(k)
  if(y==='')return true
@@ -1054,7 +1056,7 @@ function validPitch(k,y){
 if(!Array.isArray(v?.songs)||!Array.isArray(v.queue))return false;
 if(v.findMarks!==undefined&&(!v.findMarks||typeof v.findMarks!=='object'||Array.isArray(v.findMarks)||!Object.entries(v.findMarks).every(([k,m])=>/^(rb[0-9]+|[A-Za-z0-9_-]{11})$/.test(k)&&[0,1,2].includes(m))))return false;
 for(let a of [v.heard,v.likes,v.hiddenTracks])if(a!==undefined&&(!Array.isArray(a)||new Set(a).size!==a.length||!a.every(i=>Number.isInteger(i)&&i>=0&&i<47)))return false;
-if(v.rbDetails!==undefined&&(!v.rbDetails||typeof v.rbDetails!=='object'||Array.isArray(v.rbDetails)||!Object.entries(v.rbDetails).every(([i,d])=>/^(?:[0-9]|[123][0-9]|4[0-6])$/.test(i)&&d&&typeof d==='object'&&!Array.isArray(d)&&Object.entries(d).every(([k,y])=>/^(?:pitch[0-3][0-2]|oct[0-3][02]|refUrl|refSinger|peak|reading|toNames|fromNames|wantNames|canNames|damReady|joyReady|coverReady|streamReady|keyMemo|key|memo|with|inst|dam|joy|damState|joyState|offState|coverState|streamState|offUrl|streamUrl|termsUrl|rights)$/.test(k)&&typeof y==='string'&&validPitch(k,y)))))return false;
+if(v.rbDetails!==undefined&&(!v.rbDetails||typeof v.rbDetails!=='object'||Array.isArray(v.rbDetails)||!Object.entries(v.rbDetails).every(([i,d])=>/^(?:[0-9]|[123][0-9]|4[0-6])$/.test(i)&&d&&typeof d==='object'&&!Array.isArray(d)&&Object.entries(d).every(([k,y])=>/^(?:pitch[0-3][0-2]|oct[0-3][012]|refUrl|refSinger|peak|reading|toNames|fromNames|wantNames|canNames|damReady|joyReady|coverReady|streamReady|keyMemo|key|memo|with|inst|dam|joy|damState|joyState|offState|coverState|streamState|offUrl|streamUrl|termsUrl|rights)$/.test(k)&&typeof y==='string'&&validPitch(k,y)))))return false;
 let ids=new Set(v.songs.map(t=>t.id));
 if(v.pickId!==undefined&&!ids.has(v.pickId))return false;
 return ids.size===v.songs.length&&v.songs.every(t=>typeof t.id==='string'&&/^[a-z0-9-]+$/i.test(t.id)&&typeof t.title==='string'&&t.title.trim()&&Object.entries(t).every(([k,y])=>typeof y==='string'&&validPitch(k,y)))&&new Set(v.queue).size===v.queue.length&&v.queue.every(id=>ids.has(id))};
