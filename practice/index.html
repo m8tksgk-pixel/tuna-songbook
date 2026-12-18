@@ -114,6 +114,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 .rule b{display:block}
 #who3{font-size:26px;font-weight:900;line-height:1.1}#who3.me{color:var(--acc)}#who3.model{color:var(--sup)}
 </style>
+<div class="card lvcard"><h3>レベル</h3><div class="chips lvbar"><button data-lv="5">レベル1<small>5連</small></button><button data-lv="7">レベル2<small>7連</small></button><button data-lv="9">レベル3<small>9連</small></button></div><p class="note" style="margin:8px 0 0">フェイク1回の音の数。5連が回せたら7連、9連へ。</p></div>
 <div class="card">
 <h3>フェイク＝元のメロディを崩すこと</h3>
 <p style="margin:0">流れは「元のメロディを聴く → 崩したお手本 → あなたの番」のくり返し。灰色が元のメロディ、赤が崩した後。緑の枠は崩しても変えない音（着地）です。</p>
@@ -187,6 +188,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 .dock{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;align-items:center}
 .dock button{min-height:52px;font-size:17px}.dock .st{flex:1;font-weight:700;font-size:14px}
 </style>
+<div class="card lvcard"><h3>レベル</h3><div class="chips lvbar"><button data-lv="5">レベル1<small>5連</small></button><button data-lv="7">レベル2<small>7連</small></button><button data-lv="9">レベル3<small>9連</small></button></div><p class="note" style="margin:8px 0 0">フェイク1回の音の数。5連が回せたら7連、9連へ。</p></div>
 
 <div class="card">
 <h3><span class="num">1</span>曲の雰囲気（＝使う音階）</h3>
@@ -200,20 +202,15 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 <p class="note" id="sceneInfo" style="margin:8px 0 0"></p>
 </div>
 
-<div class="card">
-<h3><span class="num">3</span>音の詰め方</h3>
-<div class="chips" id="dens"><button data-d="simple">シンプル<small>形の骨組みだけ。少ない音で</small></button><button data-d="mel">メリスマ<small>同じ形に回しを足して12〜16音</small></button></div>
-<p class="note" style="margin:8px 0 0">メリスマはどの場面にも使えます。1拍に6〜8音が目安。</p>
-</div>
 
 <div class="card">
-<h3><span class="num">4</span>型を選ぶ</h3>
+<h3><span class="num">3</span>型を選ぶ</h3>
 <p class="note" style="margin:0 0 8px">線は音の上がり下がり。押すと選ばれて、スタート中なら次のお手本から変わります。</p>
 <div class="pats" id="pats"></div>
 </div>
 
 <div class="card">
-<h3><span class="num">5</span>聴いて真似る</h3>
+<h3><span class="num">4</span>聴いて真似る</h3>
 <div id="who">止まっています</div>
 <div class="note" id="whoSub">下のスタートで伴奏が鳴ります。2小節お手本、2小節あなたの番、をくり返します。</div>
 <svg id="shape" role="img" aria-label="選んだフェイクの形"></svg>
@@ -225,7 +222,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 <label>キー<select id="key"></select></label>
 <label>高さ<select id="oct"><option value="3">低め</option><option value="4" selected>ふつう</option><option value="5">高め</option></select></label>
 <label>テンポ BPM<select id="bpm"></select></label>
-<label>1拍に入れる音<select id="sub"><option value="2">2音（8分）</option><option value="3">3音（3連）</option><option value="4">4音（16分）</option><option value="6" selected>6音（6連）</option><option value="8">8音（32分）</option></select></label>
+<label>1拍に入れる音<select id="sub"><option value="2">2音（8分）</option><option value="3">3音（3連）</option><option value="4" selected>4音（16分）</option><option value="6">6音（6連）</option><option value="8">8音（32分）</option></select></label>
 </div>
 <div class="row" style="margin-top:10px">
 <label class="row"><input type="checkbox" id="slow" style="width:22px;height:22px"> 半分の速さ</label>
@@ -345,31 +342,35 @@ const moods=[
 {id:'bk',n:'黒っぽい',sc:'ブルース・スケール',deg:[0,3,5,6,7,10],A:[5,9,12,15],B:[0,4,7,10],song:'R&B、ソウル、ゴスペル寄りの曲',feat:'一瞬通る濁った音（♭5）がソウルっぽさ'},
 {id:'ay',n:'妖しい',sc:'ハーモニック・マイナー',deg:[0,2,3,5,7,8,11],A:[7,11,14,17],B:[0,3,7],song:'妖しい・クラシカルなマイナー曲、盛り上がり',feat:'♭6から7への広い1歩が独特'}];
 const scenes=[
-{id:'sh',n:'サビ終わりの締め',info:'言葉の最後を下りながら主音に着地させる。一番よく使う形。',pat:[['3音で下りる',[2,1,0]],['4音で下りる',[3,2,1,0]],['5音で下りる',[4,3,2,1,0]],['6音で下りる',[5,4,3,2,1,0]],['揺れて下りる',[3,2,3,2,1,0]],['跳んで下りる',[4,2,3,1,0]]]},
-{id:'up',n:'上がって決める',info:'下から駆け上がって着地。サビ頭やロングトーンの入りに。',pat:[['下から3音',[-2,-1,0]],['下から4音',[-3,-2,-1,0]],['下から5音',[-4,-3,-2,-1,0]],['上がって戻る',[-2,-1,0,1,0]],['越えて戻る',[-3,-2,-1,0,1,2,1,0]],['跳んで上がる',[-4,-2,-1,0]]]},
+{id:'sh',n:'サビ終わりの締め',info:'言葉の最後を下りながら主音に着地させる。一番よく使う形。',pat:[['短く下りる',[2,1,0]],['中くらいに下りる',[3,2,1,0]],['大きく下りる',[4,3,2,1,0]],['高くから下りる',[5,4,3,2,1,0]],['揺れて下りる',[3,2,3,2,1,0]],['跳んで下りる',[4,2,3,1,0]]]},
+{id:'up',n:'上がって決める',info:'下から駆け上がって着地。サビ頭やロングトーンの入りに。',pat:[['近くから上がる',[-2,-1,0]],['少し下から上がる',[-3,-2,-1,0]],['低くから上がる',[-4,-3,-2,-1,0]],['上がって戻る',[-2,-1,0,1,0]],['越えて戻る',[-3,-2,-1,0,1,2,1,0]],['跳んで上がる',[-4,-2,-1,0]]]},
 {id:'ya',n:'山なり（上がって下りる）',info:'一度上がってから下りる。フレーズの中の盛り上げに。',pat:[['小さな山',[0,1,2,1,0]],['中くらいの山',[0,1,2,3,2,1,0]],['下から山',[-1,0,1,2,3,2,1,0]],['跳んで山',[0,2,3,4,3,2,1,0]],['大きな山',[1,2,3,4,5,4,3,2,1,0]],['2つの山',[0,1,2,1,0,1,2,1,0]]]},
 {id:'wv',n:'波（往復で回す）',info:'同じ所を行き来して回す。R&Bらしい揺らし。',pat:[['小さな往復',[1,0,1,0]],['往復して着地',[2,1,2,1,0]],['3回往復',[2,1,2,1,2,1,0]],['下りながら往復',[3,2,3,2,1,2,1,0]],['下にも揺れる',[1,0,-1,0,1,0]],['上で回して下りる',[4,3,4,3,2,3,2,1,0]]]},
-{id:'lt',n:'伸ばした後に下りる',info:'高い音を伸ばしてから、最後に一気に下りる。',hold:1,pat:[['4音で下りる',[4,3,2,1,0]],['5音で下りる',[5,4,3,2,1,0]],['回してから下りる',[4,5,4,3,2,1,0]],['大きく下りる',[7,6,5,4,3,2,1,0]],['揺れて下りる',[6,5,6,5,4,3,2,1,0]]]},
+{id:'lt',n:'伸ばした後に下りる',info:'高い音を伸ばしてから、最後に一気に下りる。',hold:1,pat:[['伸ばして下りる',[4,3,2,1,0]],['高めから下りる',[5,4,3,2,1,0]],['回してから下りる',[4,5,4,3,2,1,0]],['大きく下りる',[7,6,5,4,3,2,1,0]],['揺れて下りる',[6,5,6,5,4,3,2,1,0]]]},
 {id:'hk',n:'語尾のひっかけ',info:'着地の前に隣の音へ一瞬ひっかける。短くて品がいい。',pat:[['上へひっかけ',[1,0]],['上へ回す',[1,2,1,0]],['上で往復',[2,1,2,0]],['下へひっかけ',[-1,0]],['下へ回す',[1,0,-1,0]],['下から回す',[-1,0,1,0]]]},
 {id:'md',n:'主旋律の中（言葉の中で回す）',info:'メロディの1つの言葉の中で、次の音へ移る間を回す。メリスマにすると本領。',pat:[['下りて次の音へ',[2,0]],['上がって次の音へ',[-2,0]],['回って戻る',[0,1,0]],['山を越えて戻る',[0,3,0]],['大きく下りる',[4,0]],['谷をくぐって戻る',[0,-2,0]]]},
 {id:'lg',n:'間を埋める長いフェイク',info:'上り・下り・往復を混ぜた長い形。「おまかせ」を押すたびに新しく作ります。',gen:1,pat:[['長い下り',[7,6,5,4,5,4,3,2,3,2,1,0]],['山を2つ越える',[0,1,2,3,2,1,2,3,4,3,2,1,0]],['上がりきって下りる',[-2,-1,0,1,2,3,4,5,6,5,4,3,2,1,0]],['波で下りる',[6,5,6,5,4,5,4,3,4,3,2,3,2,1,0]]]}];
-let md='br',scn='sh',dens='mel',pi=0,cur=null,custom=null;
+let md='br',scn='sh',pi=0,cur=null,custom=null;window.fakeLv=window.fakeLv||5;
 $('moods').innerHTML=moods.map(m=>'<button data-m="'+m.id+'">'+m.n+'<small>'+m.sc+'</small></button>').join('');
 $('scenes').innerHTML=scenes.map(m=>'<button data-s="'+m.id+'">'+m.n+'</button>').join('');
 $('scTable').innerHTML=moods.map(m=>'<tr><td>'+m.n+'</td><td>'+m.sc+'</td><td>'+m.song+'</td><td>'+m.feat+'</td></tr>').join('');
 const pool=m=>{const p=[];[-24,-12,0,12,24].forEach(o=>m.deg.forEach(d=>p.push(d+o)));return p.sort((a,b)=>a-b)};
-function genIdx(){const L=13+Math.floor(Math.random()*4);let i=Math.floor(Math.random()*4)+2;const seq=[i];
+function genIdx(){const L=window.fakeLv;let i=Math.floor(Math.random()*4)+2;const seq=[i];
 const moves=[[-1,-1,-1],[1,1],[1,-1],[-1,1,-1],[1,1,1],[-1,-1]];
-while(seq.length<L-3){const mv=moves[Math.floor(Math.random()*moves.length)];for(const st of mv){if(seq.length>=L-3)break;let n=i+st;if(n>7||n<-3)n=i-st;i=n;seq.push(i)}}
+let guard=0;while(seq.length+Math.abs(i)<L&&guard++<200){const mv=moves[Math.floor(Math.random()*moves.length)];for(const st of mv){if(seq.length+Math.abs(i)>=L)break;let n=i+st;if(n>7||n<-3)n=i-st;i=n;seq.push(i)}}
 while(i!==0){i+=i>0?-1:1;seq.push(i)}
-for(let k=seq.length-1;k>0;k--)if(seq[k]===seq[k-1])seq.splice(k,1);return seq}
-function mel(p){if(p.length<1)return p;const L=Math.max(12,Math.min(16,p.length*3));const walk=[p[0]];
+for(let k=seq.length-1;k>0;k--)if(seq[k]===seq[k-1])seq.splice(k,1);return fit(seq,L)}
+function melL(p,L){if(p.length<1)return p;const walk=[p[0]];
 for(let k=1;k<p.length;k++){let c=walk[walk.length-1];while(c!==p[k]){c+=p[k]>c?1:-1;walk.push(c)}}
 if(walk.length===1)walk.push(walk[0]);const n=walk.length,extra=L-n;if(extra<=0)return walk;
 const ins=Math.ceil(extra/2),cnt=new Array(n).fill(0);for(let j=0;j<ins;j++)cnt[Math.min(n-2,Math.floor(j*(n-1)/ins))]++;
 const out=[];for(let i=0;i<n;i++){out.push(walk[i]);if(i<n-1){const dir=Math.sign(walk[i+1]-walk[i])||-1;for(let r=0;r<cnt[i];r++){out.push(walk[i]+(r%2?dir:-dir),walk[i])}}}
 for(let k=out.length-1;k>0;k--)if(out[k]===out[k-1])out.splice(k,1);return out}
-const shapeOf=ix=>dens==='mel'&&ix.length<12?mel(ix):ix;
+function fit(p,N){const walk=[p[0]];for(let k=1;k<p.length;k++){let c=walk[walk.length-1];while(c!==p[k]){c+=p[k]>c?1:-1;walk.push(c)}}
+let out;if(walk.length>=N){out=[];for(let k=0;k<N;k++)out.push(walk[Math.round(k*(walk.length-1)/(N-1))])}
+else{out=melL(p,N);let g=0;while(out.length>N&&g++<40){out.splice(1,1)}g=0;while(out.length<N&&g++<40){const a=out[0];out.splice(1,0,a+(out.length%2?1:-1),a)}out=out.slice(out.length-N)}
+for(let k=out.length-1;k>0;k--)if(out[k]===out[k-1])out[k-1]=out[k]+(k%2?1:-1);out[out.length-1]=p[p.length-1];return out}
+const shapeOf=ix=>fit(ix,window.fakeLv);
 const patsNow=()=>scenes.find(x=>x.id===scn).pat;
 function idxNow(){if(custom)return shapeOf(custom);const p=patsNow();return shapeOf(p[pi%p.length][1])}
 function makePhrase(){const m=moods.find(x=>x.id===md),sc=scenes.find(x=>x.id===scn),p=pool(m),z=p.indexOf(0);return {semis:idxNow().map(k=>p[z+k]),hold:!!sc.hold}}
@@ -388,8 +389,7 @@ svg.setAttribute('viewBox','0 0 '+W+' '+H);
 svg.innerHTML='<polyline points="'+ph.semis.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+ph.semis.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===0&&ph.hold?11:8)+'"'+(i===n-1?' class="end"':'')+'/>'+($('nums').checked?'<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+dn(v)+'</text>':'')).join('')}
 const preview=()=>{cur=makePhrase();drawShape(cur)};
 const mark=()=>{[...$('moods').children].forEach(b=>b.classList.toggle('on',b.dataset.m===md));[...$('scenes').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scn));
-const m=moods.find(x=>x.id===md);$('moodInfo').textContent=m.song+'。'+m.feat+'。';$('sceneInfo').textContent=scenes.find(x=>x.id===scn).info;[...$('dens').children].forEach(b=>b.classList.toggle('on',b.dataset.d===dens));drawPats()};
-$('dens').onclick=e=>{const b=e.target.closest('button');if(!b)return;dens=b.dataset.d;mark();preview()};
+const m=moods.find(x=>x.id===md);$('moodInfo').textContent=m.song+'。'+m.feat+'。';$('sceneInfo').textContent=scenes.find(x=>x.id===scn).info;drawPats()};
 $('moods').onclick=e=>{const b=e.target.closest('button');if(!b)return;md=b.dataset.m;mark();preview()};
 $('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;scn=b.dataset.s;pi=0;custom=null;mark();preview()};
 $('pats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='g')custom=genIdx();else{custom=null;pi=+b.dataset.p}drawPats();preview()};
@@ -424,7 +424,7 @@ while((n-(ph.hold?1:0)-1)*d>avail-.001&&sub<12){sub=sub<4?4:sub<6?6:sub<8?8:12;d
 const land=t+bar,times=[];for(let i=n-1;i>=0;i--)times[i]=i===n-1?land:times[i+1]-d;if(ph.hold)times[0]=t;
 ph.semis.forEach((v,i)=>{const st=times[i],du=i===n-1?beat*1.6:(ph.hold&&i===0?times[1]-t:d*1.05);voice(r+v,st,du);
 at(st,()=>{const cs=[...$('shape').querySelectorAll('circle')];cs.forEach(x=>x.classList.remove('hi'));cs[i]&&cs[i].classList.add('hi')})});
-const lab=moods.find(x=>x.id===md).n+'・'+scenes.find(x=>x.id===scn).n+'・'+(dens==='mel'?'メリスマ':'シンプル')+(sub!==+$('sub').value?'（1拍'+sub+'音に自動で増やしています）':'');
+const lab=moods.find(x=>x.id===md).n+'・'+scenes.find(x=>x.id===scn).n+'・'+window.fakeLv+'連'+(sub!==+$('sub').value?'（1拍'+sub+'音に自動で増やしています）':'');
 at(t,()=>say('お手本を聴く','model',lab));
 at(t+2*bar,()=>{say('あなたの番','me','同じ形で「ア」から。線を見ながら');[...$('shape').querySelectorAll('circle')].forEach(x=>x.classList.remove('hi'))});
 return t+4*bar}
@@ -433,6 +433,11 @@ const fstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);ui
 $('fStart').onclick=()=>{fstop();running=true;nextT=actx().currentTime+.15;loop(true)};
 $('fStop').onclick=fstop;
 window.fstopRef=fstop;window.prevRef=preview;mark();preview();
+
+const lvSync=()=>document.querySelectorAll('.lvbar button').forEach(b=>b.classList.toggle('on',+b.dataset.lv===window.fakeLv));
+document.querySelectorAll('.lvbar').forEach(bar=>bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;window.fakeLv=+b.dataset.lv;
+const sub={5:'4',7:'6',9:'6'}[b.dataset.lv];if($('sub'))$('sub').value=sub;if($('sub3'))$('sub3').value=sub;custom=null;lvSync();mark();preview();window.lvRedraw&&window.lvRedraw()});
+lvSync();
 
 /* ---------- 崩し方 ---------- */
 {
@@ -480,7 +485,7 @@ else if(ti==='ap'){m.forEach((a,i)=>{const nx=m[i+1];let d=a.d;if(nx)d-=u;push(a
 else if(ti==='an'){m.forEach((a,i)=>{const sh=(i===last||i%2===1)&&a.s>0?.5:0;push(a.p,a.s-sh,a.d+sh,i===last?1:0)});out.sort((x,y)=>x.s-y.s);for(let i=0;i<out.length-1;i++)out[i].d=Math.min(out[i].d,out[i+1].s-out[i].s)}
 else if(ti==='tl'){let tgt=last;m.forEach((a,i)=>{if(a.d>m[tgt].d+.01||(a.d>=m[tgt].d-.01&&i>tgt))tgt=i});if(m[tgt].d<2)m.forEach((a,i)=>{if(a.d>m[tgt].d)tgt=i});m.forEach((a,i)=>{if(i!==tgt){push(a.p,a.s,a.d,i===last?1:0);return}const h=Math.min(1,a.d/2);push(a.p,a.s,h,0);const up=near(a.p,1),up2=near(up,1),dn=near(a.p,-1);const seq=[up,up2,up,a.p,dn,a.p];const v=Math.min(u,(a.d-h)/(seq.length+1));seq.forEach((p,j)=>push(p,a.s+h+j*v,v));const rest=a.d-h-seq.length*v;push(a.p,a.s+h+seq.length*v,Math.max(v,rest),i===last?1:0)})}
 else if(ti==='ml'){const uu=Math.min(u,1/6);m.forEach((a,i)=>{const nx=m[i+1];if(!nx){const h=Math.min(1,a.d/2);push(a.p,a.s,a.d,1);return}
-const slots=Math.max(0,Math.round(a.d/uu)-1);push(a.p,a.s,uu);let cur=a.p;const st=between(a.p,nx.p);const n=slots;const seq=[];
+const slots=Math.max(0,Math.min(window.fakeLv-1,Math.round(a.d/uu)-1));push(a.p,a.s,uu);let cur=a.p;const st=between(a.p,nx.p);const n=slots;const seq=[];
 for(let k=0;k<n;k++){const left=n-k;const need=st.filter(x=>(nx.p>a.p?x>cur:x<cur)).length;let p;
 if(left<=need){p=nx.p>cur?near(cur,1):near(cur,-1)}else{p=k%2?near(cur,-1):near(cur,1);if(Math.abs(p-a.p)>5)p=near(cur,a.p>cur?1:-1)}
 if(left===1&&Math.abs(p-nx.p)>2)p=nx.p>cur?near(nx.p,-1):near(nx.p,1);seq.push(p);cur=p}
@@ -522,7 +527,7 @@ const gstop=()=>{running=false;clearTimeout(schedT);uiT.forEach(clearTimeout);ui
 $('gStart').onclick=()=>{gstop();running=true;nextT=actx().currentTime+.15;loop();cursor()};
 $('gStop').onclick=gstop;
 const prevStop=window.fstopRef;window.fstopRef=()=>{gstop();prevStop&&prevStop();window.gStopRef&&window.gStopRef()};
-addEventListener('resize',()=>draw());mark();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');
+addEventListener('resize',()=>draw());window.lvRedraw=()=>draw();mark();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');
 }
 }
 </script>
