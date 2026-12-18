@@ -158,13 +158,13 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 <label>キー<select id="key"></select></label>
 <label>高さ<select id="oct"><option value="3">低め</option><option value="4" selected>ふつう</option><option value="5">高め</option></select></label>
 <label>テンポ BPM<select id="bpm"></select></label>
-<label>細かさ<select id="sub"><option value="2">8分</option><option value="4" selected>16分</option><option value="3">3連</option><option value="6">6連</option></select></label>
+<label>1拍に入れる音<select id="sub"><option value="2">2音（8分）</option><option value="3">3音（3連）</option><option value="4">4音（16分）</option><option value="6" selected>6音（6連）</option><option value="8">8音（32分）</option></select></label>
 </div>
 <div class="row" style="margin-top:10px">
 <label class="row"><input type="checkbox" id="slow" style="width:22px;height:22px"> 半分の速さ</label>
 <label class="row"><input type="checkbox" id="nums" style="width:22px;height:22px"> 数字も出す</label>
 </div>
-<p class="note">1小節に入りきらない長さの時は、細かさを自動で上げます。</p>
+<p class="note">メリスマは1拍に6〜8音が目安。1小節に入りきらない長さの時は、音の数を自動で増やします。</p>
 </div>
 
 <div class="card">
@@ -176,7 +176,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 <h3>練習の順番</h3>
 <ol style="margin:0;padding-inline-start:1.3em">
 <li>「半分の速さ」で、線を見ながら「ア」で真似る。</li>
-<li>普通の速さに戻す。転ばなくなったら細かさを上げる。</li>
+<li>普通の速さに戻す。転ばなくなったら1拍の音数を6→8へ。</li>
 <li>同じ型のまま、リズムや音を1つ変えて自分で崩す。</li>
 <li>歌う曲のキーに合わせ、実際の場面で使う。</li>
 </ol>
@@ -257,6 +257,7 @@ const moods=[
 {id:'bk',n:'黒っぽい',sc:'ブルース・スケール',deg:[0,3,5,6,7,10],A:[5,9,12,15],B:[0,4,7,10],song:'R&B、ソウル、ゴスペル寄りの曲',feat:'一瞬通る濁った音（♭5）がソウルっぽさ'},
 {id:'ay',n:'妖しい',sc:'ハーモニック・マイナー',deg:[0,2,3,5,7,8,11],A:[7,11,14,17],B:[0,3,7],song:'妖しい・クラシカルなマイナー曲、盛り上がり',feat:'♭6から7への広い1歩が独特'}];
 const scenes=[
+{id:'ms',n:'メリスマ（1音節に詰め込む）',info:'1つの言葉の中で12〜16音を一気に回す。1拍に6〜8音の速さで。',pat:[['3音ずつ下りる（15）',[6,5,4,5,4,3,4,3,2,3,2,1,2,1,0]],['4音ずつ下りる（16）',[7,6,5,4,6,5,4,3,5,4,3,2,3,2,1,0]],['回して下りる（14）',[3,4,3,2,3,2,1,2,1,0,1,0,-1,0]],['波で下りる（15）',[4,3,4,3,2,3,2,1,2,1,0,1,0,-1,0]],['上がりきって下りる（14）',[-1,0,1,2,3,4,5,4,3,2,1,0,-1,0]],['下り連続（12）',[5,4,3,4,3,2,3,2,1,2,1,0]],['跳んで回す（13）',[5,3,4,3,2,4,3,2,1,2,1,-1,0]],['上で回してから落ちる（16）',[4,5,4,3,4,5,4,3,2,3,2,1,2,1,-1,0]]]},
 {id:'sh',n:'サビ終わりの締め',info:'言葉の最後を下りながら主音に着地させる。一番よく使う形。',pat:[['3音で下りる',[2,1,0]],['4音で下りる',[3,2,1,0]],['5音で下りる',[4,3,2,1,0]],['6音で下りる',[5,4,3,2,1,0]],['揺れて下りる',[3,2,3,2,1,0]],['跳んで下りる',[4,2,3,1,0]]]},
 {id:'up',n:'上がって決める',info:'下から駆け上がって着地。サビ頭やロングトーンの入りに。',pat:[['下から3音',[-2,-1,0]],['下から4音',[-3,-2,-1,0]],['下から5音',[-4,-3,-2,-1,0]],['上がって戻る',[-2,-1,0,1,0]],['越えて戻る',[-3,-2,-1,0,1,2,1,0]],['跳んで上がる',[-4,-2,-1,0]]]},
 {id:'ya',n:'山なり（上がって下りる）',info:'一度上がってから下りる。フレーズの中の盛り上げに。',pat:[['小さな山',[0,1,2,1,0]],['中くらいの山',[0,1,2,3,2,1,0]],['下から山',[-1,0,1,2,3,2,1,0]],['跳んで山',[0,2,3,4,3,2,1,0]],['大きな山',[1,2,3,4,5,4,3,2,1,0]],['2つの山',[0,1,2,1,0,1,2,1,0]]]},
@@ -264,12 +265,12 @@ const scenes=[
 {id:'lt',n:'伸ばした後に下りる',info:'高い音を伸ばしてから、最後に一気に下りる。',hold:1,pat:[['4音で下りる',[4,3,2,1,0]],['5音で下りる',[5,4,3,2,1,0]],['回してから下りる',[4,5,4,3,2,1,0]],['大きく下りる',[7,6,5,4,3,2,1,0]],['揺れて下りる',[6,5,6,5,4,3,2,1,0]]]},
 {id:'hk',n:'語尾のひっかけ',info:'着地の前に隣の音へ一瞬ひっかける。短くて品がいい。',pat:[['上へひっかけ',[1,0]],['上へ回す',[1,2,1,0]],['上で往復',[2,1,2,0]],['下へひっかけ',[-1,0]],['下へ回す',[1,0,-1,0]],['下から回す',[-1,0,1,0]]]},
 {id:'lg',n:'間を埋める長いフェイク',info:'上り・下り・往復を混ぜた長い形。「おまかせ」を押すたびに新しく作ります。',gen:1,pat:[['長い下り',[7,6,5,4,5,4,3,2,3,2,1,0]],['山を2つ越える',[0,1,2,3,2,1,2,3,4,3,2,1,0]],['上がりきって下りる',[-2,-1,0,1,2,3,4,5,6,5,4,3,2,1,0]],['波で下りる',[6,5,6,5,4,5,4,3,4,3,2,3,2,1,0]]]}];
-let md='br',scn='sh',pi=0,cur=null,custom=null;
+let md='br',scn='ms',pi=0,cur=null,custom=null;
 $('moods').innerHTML=moods.map(m=>'<button data-m="'+m.id+'">'+m.n+'<small>'+m.sc+'</small></button>').join('');
 $('scenes').innerHTML=scenes.map(m=>'<button data-s="'+m.id+'">'+m.n+'</button>').join('');
 $('scTable').innerHTML=moods.map(m=>'<tr><td>'+m.n+'</td><td>'+m.sc+'</td><td>'+m.song+'</td><td>'+m.feat+'</td></tr>').join('');
 const pool=m=>{const p=[];[-24,-12,0,12,24].forEach(o=>m.deg.forEach(d=>p.push(d+o)));return p.sort((a,b)=>a-b)};
-function genIdx(){const L=11+Math.floor(Math.random()*6);let i=Math.floor(Math.random()*4)+2;const seq=[i];
+function genIdx(){const L=13+Math.floor(Math.random()*4);let i=Math.floor(Math.random()*4)+2;const seq=[i];
 const moves=[[-1,-1,-1],[1,1],[1,-1],[-1,1,-1],[1,1,1],[-1,-1]];
 while(seq.length<L-3){const mv=moves[Math.floor(Math.random()*moves.length)];for(const st of mv){if(seq.length>=L-3)break;let n=i+st;if(n>7||n<-3)n=i-st;i=n;seq.push(i)}}
 while(i!==0){i+=i>0?-1:1;seq.push(i)}
@@ -297,7 +298,7 @@ $('moods').onclick=e=>{const b=e.target.closest('button');if(!b)return;md=b.data
 $('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;scn=b.dataset.s;pi=0;custom=null;mark();preview()};
 $('pats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='g')custom=genIdx();else{custom=null;pi=+b.dataset.p}drawPats();preview()};
 $('key').innerHTML=jp.map((n,i)=>'<option value="'+i+'">'+n+'（'+names[i]+'）</option>').join('');
-let bo='';for(let b=60;b<=140;b+=4)bo+='<option'+(b===84?' selected':'')+'>'+b+'</option>';$('bpm').innerHTML=bo;
+let bo='';for(let b=60;b<=160;b+=4)bo+='<option'+(b===96?' selected':'')+'>'+b+'</option>';$('bpm').innerHTML=bo;
 const rootM=()=>12*(+$('oct').value+1)+(+$('key').value);
 $('nums').onchange=preview;
 /* sounds */
@@ -323,11 +324,11 @@ const ph=makePhrase();cur=ph;drawShape(ph);live=live.slice(-400);
 if(first){pad(m.B.map(x=>x+r-12),t,bar);bass(r-24,t,bar);drums(t,beat);at(t,()=>say('準備','','次の小節からお手本'));t+=bar}
 for(let h=0;h<2;h++){const s=t+h*2*bar;pad(m.A.map(x=>x+r-12),s,bar);bass(r-24+m.A[0]%12,s,bar);drums(s,beat);pad(m.B.map(x=>x+r-12),s+bar,bar);bass(r-24,s+bar,bar);drums(s+bar,beat)}
 let sub=+$('sub').value;const n=ph.semis.length,holdBeats=ph.hold?2:0,avail=(4-holdBeats)*beat;let d=beat/sub;
-while((n-(ph.hold?1:0)-1)*d>avail-.001&&sub<8){sub=sub<4?4:sub<6?6:8;d=beat/sub}
+while((n-(ph.hold?1:0)-1)*d>avail-.001&&sub<12){sub=sub<4?4:sub<6?6:sub<8?8:12;d=beat/sub}
 const land=t+bar,times=[];for(let i=n-1;i>=0;i--)times[i]=i===n-1?land:times[i+1]-d;if(ph.hold)times[0]=t;
 ph.semis.forEach((v,i)=>{const st=times[i],du=i===n-1?beat*1.6:(ph.hold&&i===0?times[1]-t:d*1.05);voice(r+v,st,du);
 at(st,()=>{const cs=[...$('shape').querySelectorAll('circle')];cs.forEach(x=>x.classList.remove('hi'));cs[i]&&cs[i].classList.add('hi')})});
-const lab=moods.find(x=>x.id===md).n+'・'+scenes.find(x=>x.id===scn).n+(sub!==+$('sub').value?'（細かさを自動で上げています）':'');
+const lab=moods.find(x=>x.id===md).n+'・'+scenes.find(x=>x.id===scn).n+(sub!==+$('sub').value?'（1拍'+sub+'音に自動で増やしています）':'');
 at(t,()=>say('お手本を聴く','model',lab));
 at(t+2*bar,()=>{say('あなたの番','me','同じ形で「ア」から。線を見ながら');[...$('shape').querySelectorAll('circle')].forEach(x=>x.classList.remove('hi'))});
 return t+4*bar}
