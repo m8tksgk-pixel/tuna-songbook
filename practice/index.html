@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>フェイクとライトミックス練習帳</title>
-<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、伴奏ループの上でフェイクのお手本を聴いて次の2小節で真似る練習がある。雰囲気（明るい・切ない・黒っぽい・妖しい）と使う場面を選び、音の上がり下がりを線で見せる。ホイッスルボイスの入り方5種類を5分タイマーと記録つきで試せる。ボイトレ・発声練習アプリ。">
+<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、伴奏ループの上でフェイクのお手本を聴いて次の2小節で真似る練習がある。雰囲気（明るい・切ない・黒っぽい・妖しい）と使う場面を選び、音の上がり下がりを線で見せる。ホイッスルボイスの入り方5種類を5分タイマーと記録つきで試せる。画面の鍵盤で自分のフェイク・メリスマを作って録音し、保存してくり返し真似できる。ボイトレ・発声練習アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,7 @@ header h1{font-size:clamp(30px,7vw,46px);font-weight:900}
 header p{margin:6px 0 14px;opacity:.92;max-width:62ch}
 nav{display:flex;gap:6px}
 nav button{border:0;border-radius:14px 14px 0 0;background:rgba(0,0,0,.22);color:#fff;font-weight:700;flex:1 1 auto;font-size:14px;padding:8px 6px;white-space:nowrap}
+@media (max-width:460px){nav{gap:4px;margin-inline:-8px}nav button{font-size:13px;padding:8px 3px}}
 nav button.on{background:var(--bg);color:var(--ink)}
 main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
 section.v{display:none}section.v.on{display:block}
@@ -37,8 +38,8 @@ section.v{display:none}section.v.on{display:block}
 </style>
 <header>
 <h1>フェイクとライトミックス練習帳</h1>
-<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。ホイッスルは入り口を1つずつ試します。</p>
-<nav><button id="t1" class="on">ライトミックス</button><button id="t3">崩し方</button><button id="t2">型ドリル</button><button id="t4">ホイッスル</button></nav>
+<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。自作は鍵盤で弾いたフェイクを録って真似ます。ホイッスルは入り口を1つずつ試します。</p>
+<nav><button id="t1" class="on">ライトミックス</button><button id="t3">崩し方</button><button id="t2">型ドリル</button><button id="t5">自作</button><button id="t4">ホイッスル</button></nav>
 </header>
 <main>
 
@@ -313,6 +314,59 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 <p class="note" style="margin:8px 0 0">手順の出典：<a href="https://utaitebu.com/whistle-voice" target="_blank" rel="noopener">歌い手部</a>・<a href="https://sheer.jp/column/whistle-voice/" target="_blank" rel="noopener">シアーミュージック</a>・<a href="https://sing.suedeai.ai/guides/how-to-sing-whistle-notes" target="_blank" rel="noopener">Suede Sing</a>・<a href="https://www.atono.co.jp/blog/whistle-voice/" target="_blank" rel="noopener">アトノ</a></p>
 </div>
 </section>
+<section class="v" id="v5">
+<style>
+#kShape{width:100%;height:120px;display:block}
+#kShape polyline{fill:none;stroke:var(--line);stroke-width:3;stroke-linejoin:round}
+#kShape circle{fill:var(--acc)}#kShape circle.hi{fill:var(--sup)}
+#kShape text{fill:var(--mut);font-size:11px}
+#kSay{font-size:22px;font-weight:900;line-height:1.2}#kSay.rec,#kSay.me{color:var(--acc)}#kSay.model{color:var(--sup)}
+#kb{position:relative;height:170px;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;gap:2px}
+#kb .w{flex:1;background:#fdfdfb;border:1px solid #b9b9b4;border-radius:0 0 8px 8px;color:#333;font-size:10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding-bottom:6px;pointer-events:auto}
+#kb .b{position:absolute;top:0;height:60%;background:#22262a;border-radius:0 0 6px 6px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+#kb i{width:9px;height:9px;border-radius:50%;background:transparent;pointer-events:none}
+#kb .in i{background:#0b8a7a}#kb .b.in i{background:#46d3bf}#kb .rt i{background:#ff5a3c}
+#kb span{pointer-events:none}
+#kb .on{background:#ffb8a8}#kb .b.on{background:#ff5a3c}
+#kb.only .w{border-radius:10px;font-size:11px;justify-content:center}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sv:first-child{border-top:0}.sv b{display:block;overflow-wrap:anywhere}
+#kName{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;flex:1 1 150px}
+</style>
+<div class="card">
+<h3>弾いて作る</h3>
+<div id="kSay" role="status">録るを押して弾く</div>
+<div class="note" id="kSub">録らずに鳴らすだけでもOK。</div>
+<svg id="kShape" viewBox="0 0 320 120" role="img" aria-label="作ったフェイクの形"></svg>
+<div class="row"><button class="go" id="kRec">録る</button><button id="kPlay">聴く</button><button id="kLoop">くり返して真似る</button><button id="kStop">止める</button></div>
+<div id="kb" role="group" aria-label="鍵盤"></div>
+<div class="row"><button id="kDown">低く</button><button id="kUp">高く</button><span class="note" id="kRange"></span></div>
+<div class="row" style="margin-top:8px"><button id="kUndo">1音戻す</button><button id="kClear">全部消す</button></div>
+</div>
+<div class="card">
+<h3>リズム</h3>
+<div class="chips" id="kMode"><button data-m="raw">弾いたまま<small>自分のタイミング</small></button><button data-m="even">均等にそろえる<small>ゆっくり弾いてもOK</small></button></div>
+<div class="ctl" style="margin-top:10px">
+<label>テンポ BPM<select id="kBpm"></select></label>
+<label>1拍に入れる音<select id="kSubd"><option value="2">2音（8分）</option><option value="3">3音（3連）</option><option value="4" selected>4音（16分）</option><option value="6">6音（6連）</option><option value="8">8音（32分）</option></select></label>
+<label>聴く時のキー<select id="kTr"></select></label>
+</div>
+<label class="row" style="margin-top:10px"><input type="checkbox" id="kSlow" style="width:22px;height:22px"> 半分の速さ</label>
+<p class="note" style="margin:8px 0 0">テンポと音の数は「均等にそろえる」の時だけ使います。最後の音は少し長く伸ばします。</p>
+</div>
+<div class="card">
+<h3>使う音に印をつける</h3>
+<div class="chips" id="kMood"></div>
+<div class="ctl" style="margin-top:10px"><label>曲のキー<select id="kKey"></select></label></div>
+<label class="row" style="margin-top:10px"><input type="checkbox" id="kOnly" style="width:22px;height:22px"> 印の音だけの鍵盤にする（外れない）</label>
+<p class="note" style="margin:8px 0 0">赤い印がキーの音（着地しやすい）、緑が雰囲気に合う音。印の無い音も弾けます。</p>
+</div>
+<div class="card">
+<h3>保存したフェイク</h3>
+<div class="row"><input id="kName" maxlength="40" placeholder="名前（空でもOK）" aria-label="フェイクの名前"><button id="kSave">今のを保存</button></div>
+<div id="kList" style="margin-top:10px"></div>
+</div>
+</section>
 </main>
 
 <script>
@@ -327,7 +381,7 @@ function tone(m,t,d,vol=.22,type='triangle'){const c=actx(),o=c.createOscillator
 function click(t,acc){const c=actx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06);live.push(o)}
 
 /* tabs */
-const tabs=[['t1','v1'],['t3','v3'],['t2','v2'],['t4','v4']];
+const tabs=[['t1','v1'],['t3','v3'],['t2','v2'],['t4','v4'],['t5','v5']];
 tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});if(window.fstopRef)window.fstopRef();else stopAll();if(v==='v2')setTimeout(()=>window.prevRef&&window.prevRef(),0);if(v==='v3')setTimeout(()=>window.dispatchEvent(new Event('resize')),0)});
 
 /* ---------- light mix ---------- */
@@ -648,6 +702,80 @@ $('wRate').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const d=new Date(
 $('wUndo').onclick=()=>{mem.pop();save();$('wHint').textContent='';draw()};
 const prev=window.fstopRef;window.fstopRef=()=>{halt();prev&&prev()};
 draw();
+}
+</script>
+<script>
+/* ---------- 自作フェイク ---------- */
+{
+const $=i=>document.getElementById(i);
+const ns=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const kn=m=>(m>=81?'hihi':m>=69?'hi':m>=57?'mid2':m>=45?'mid1':'low')+ns[m%12];
+const MD=[['no','印なし',''],['br','明るい','メジャー・ペンタ',[0,2,4,7,9]],['se','切ない','マイナー・ペンタ',[0,3,5,7,10]],['bk','黒っぽい','ブルース',[0,3,5,6,7,10]],['ay','妖しい','ハーモニック・マイナー',[0,2,3,5,7,8,11]]];
+let base=60,md='no',mode='raw',cur=[],rec=false,t0=0,busy=null,tm=[],raf=0,saved=[];
+try{saved=JSON.parse(localStorage.getItem('tuna-myfake')||'[]')}catch(e){}
+const keep=()=>{try{localStorage.setItem('tuna-myfake',JSON.stringify(saved));return true}catch(e){return false}};
+$('kBpm').innerHTML=[60,66,72,76,80,84,88,92,96,100,108,116,124,132].map(b=>'<option'+(b===80?' selected':'')+'>'+b+'</option>').join('');
+$('kKey').innerHTML=ns.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+let to='';for(let i=6;i>=-6;i--)to+='<option value="'+i+'"'+(i?'':' selected')+'>'+(i>0?'+':'')+(i||'そのまま')+'</option>';$('kTr').innerHTML=to;
+$('kMood').innerHTML=MD.map(m=>'<button data-m="'+m[0]+'">'+m[1]+(m[2]?'<small>'+m[2]+'</small>':'')+'</button>').join('');
+/* 音 */
+let ac=null;const ctx=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});if(ac.state==='suspended')ac.resume();return ac};
+const mk=(m,t)=>{const c=ctx(),o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),h=440*2**((m-69)/12);o.type='sawtooth';o2.type='triangle';o.frequency.value=o2.frequency.value=h;f.type='lowpass';f.frequency.value=Math.min(6000,h*3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.008);o.connect(f);o2.connect(f);f.connect(g).connect(c.destination);o.start(t);o2.start(t);return {g,end(e){g.gain.cancelScheduledValues(e);g.gain.setTargetAtTime(0,e,.025);o.stop(e+.2);o2.stop(e+.2)},kill(){try{g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,c.currentTime,.015);o.stop(c.currentTime+.1);o2.stop(c.currentTime+.1)}catch(x){}}}};
+let sched=[];
+/* 鍵盤 */
+const deg=()=>{const m=MD.find(x=>x[0]===md);return m[3]||null};
+const isB=m=>[1,3,6,8,10].includes(m%12);
+const drawKb=()=>{const d=deg(),r=+$('kKey').value,rel=m=>((m-r)%12+12)%12,only=$('kOnly').checked&&d;$('kOnly').disabled=!d;let h='',last;
+const cls=m=>d&&d.includes(rel(m))?' in'+(rel(m)===0?' rt':''):'';
+if(only){const L=[];for(let m=base;L.length<9;m++)if(d.includes(rel(m)))L.push(m);last=L[8];h=L.map(m=>'<div class="w'+cls(m)+'" data-n="'+m+'"><i></i><span>'+ns[m%12]+'</span></div>').join('')}
+else{const W=[];for(let m=base;W.length<10;m++)if(!isB(m))W.push(m);last=W[9];h=W.map(m=>'<div class="w'+cls(m)+'" data-n="'+m+'"><i></i><span>'+ns[m%12]+'</span></div>').join('');
+W.forEach((m,i)=>{if(i<9&&isB(m+1))h+='<div class="b'+cls(m+1)+'" data-n="'+(m+1)+'" style="left:'+((i+1)*10-3.1)+'%;width:6.2%"><i></i></div>'})}
+$('kb').className=only?'only':'';$('kb').innerHTML=h;$('kRange').textContent=kn(base)+' 〜 '+kn(last);$('kDown').disabled=base<=36;$('kUp').disabled=base>=72;
+[...$('kMood').children].forEach(b=>b.classList.toggle('on',b.dataset.m===md));[...$('kMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===mode))};
+const held=new Map();
+const lit=(m,on)=>{const k=$('kb').querySelector('[data-n="'+m+'"]');if(k)k.classList.toggle('on',on)};
+const now=()=>(performance.now()-t0)/1000;
+const closeLast=()=>{const l=cur[cur.length-1];if(l&&l.d==null)l.d=Math.max(.05,now()-l.s)};
+const down=(id,m)=>{const v=mk(m,ctx().currentTime);held.set(id,{m,v});lit(m,true);
+if(rec){if(!cur.length)t0=performance.now();closeLast();cur.push({m,s:cur.length?now():0,d:null});draw();say('録っています','rec',cur.length+'音目　'+kn(m))}
+else if(!busy)$('kSub').textContent=kn(m)};
+const up=id=>{const h=held.get(id);if(!h)return;h.v.end(ctx().currentTime);held.delete(id);if(![...held.values()].some(x=>x.m===h.m))lit(h.m,false);const l=cur[cur.length-1];if(rec&&l&&l.m===h.m)closeLast()};
+const at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.closest('#kb [data-n]');return k?+k.dataset.n:null};
+$('kb').onpointerdown=e=>{e.preventDefault();if(busy)halt();const m=at(e);if(m==null)return;try{$('kb').setPointerCapture(e.pointerId)}catch(x){}down(e.pointerId,m)};
+$('kb').onpointermove=e=>{const h=held.get(e.pointerId);if(!h)return;const m=at(e);if(m!=null&&m!==h.m){up(e.pointerId);down(e.pointerId,m)}};
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('kb').addEventListener(n,e=>up(e.pointerId)));
+$('kb').oncontextmenu=e=>e.preventDefault();
+/* 形 */
+const say=(t,c,s)=>{$('kSay').textContent=t;$('kSay').className=c||'';if(s!=null)$('kSub').textContent=s};
+const draw=hi=>{const n=cur.length;let h='';if(n){const lo=Math.min(...cur.map(x=>x.m)),up=Math.max(...cur.map(x=>x.m)),X=i=>n<2?160:16+i*288/(n-1),Y=m=>up===lo?56:96-(m-lo)/(up-lo)*76;
+h='<polyline points="'+cur.map((x,i)=>X(i)+','+Y(x.m)).join(' ')+'"/>'+cur.map((x,i)=>'<circle cx="'+X(i)+'" cy="'+Y(x.m)+'" r="'+(i===hi?8:5)+'"'+(i===hi?' class="hi"':'')+'/>').join('')+'<text x="4" y="12">一番上 '+kn(up)+'</text><text x="4" y="116">一番下 '+kn(lo)+'</text><text x="316" y="12" text-anchor="end">'+n+'音</text>'}
+else h='<text x="160" y="62" text-anchor="middle">ここに音の上がり下がりが出ます</text>';
+$('kShape').innerHTML=h;['kPlay','kLoop','kUndo','kClear','kSave'].forEach(i=>$(i).disabled=!n)};
+/* 再生 */
+const line=()=>{const k=$('kSlow').checked?2:1;if(mode==='even'){const u=60/+$('kBpm').value/+$('kSubd').value*k,L=60/+$('kBpm').value*k;return cur.map((x,i)=>({m:x.m,s:i*u,d:i===cur.length-1?L:u}))}return cur.map(x=>({m:x.m,s:x.s*k,d:(x.d||.2)*k}))};
+const halt=t=>{tm.forEach(clearTimeout);tm=[];sched.forEach(v=>v.kill());sched=[];busy=null;draw();if(!rec)say(t||(cur.length?'できあがり':'録るを押して弾く'),'',cur.length?cur.length+'音のフェイク':'録らずに鳴らすだけでもOK。')};
+const endRec=()=>{if(!rec)return;closeLast();rec=false;$('kRec').textContent='録り直す'};
+const run=(L,t)=>{const c=ctx(),tr=+$('kTr').value;L.forEach((x,i)=>{const v=mk(x.m+tr,t+x.s);v.end(t+x.s+Math.max(.05,x.d*.97));sched.push(v);tm.push(setTimeout(()=>draw(i),Math.max(0,(t+x.s-c.currentTime)*1000)))});return L[L.length-1].s+L[L.length-1].d};
+const play=loop=>{endRec();halt();if(!cur.length)return;busy=loop?'loop':'one';const L=line(),go=t=>{say('お手本','model',loop?'聴いて、次に同じ形で歌う':cur.length+'音のフェイク');const len=run(L,t),w=t+len+.35-ctx().currentTime;
+if(!loop){tm.push(setTimeout(()=>halt(),w*1000));return}
+tm.push(setTimeout(()=>{sched=[];draw();say('あなたの番','me','今の形を真似る')},w*1000));tm.push(setTimeout(()=>{tm=[];go(ctx().currentTime+.1)},(w+Math.max(1.2,len+.6))*1000))};go(ctx().currentTime+.1)};
+$('kRec').onclick=()=>{if(rec){endRec();halt();return}halt();cur=[];rec=true;$('kRec').textContent='録り終わる';draw();say('録っています','rec','弾き始めた所から録れます')};
+$('kPlay').onclick=()=>play(false);$('kLoop').onclick=()=>play(true);$('kStop').onclick=()=>{endRec();halt()};
+$('kUndo').onclick=()=>{if(busy)halt();cur.pop();draw();if(rec){const l=cur[cur.length-1];if(l)t0=performance.now()-(l.s+l.d+.15)*1000;say('録っています','rec',cur.length+'音まで戻しました')}else halt()};
+$('kClear').onclick=()=>{endRec();cur=[];$('kRec').textContent='録る';halt()};
+$('kDown').onclick=()=>{base-=12;drawKb()};$('kUp').onclick=()=>{base+=12;drawKb()};
+$('kMode').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.m;if(busy)halt();drawKb()}};
+$('kMood').onclick=e=>{const b=e.target.closest('button');if(b){md=b.dataset.m;drawKb()}};
+$('kKey').onchange=$('kOnly').onchange=drawKb;
+/* 保存 */
+const list=()=>{const L=$('kList');L.textContent='';if(!saved.length){L.innerHTML='<p class="note" style="margin:0">まだありません。このスマホの中に残ります。</p>';return}
+saved.slice().reverse().forEach(f=>{const d=document.createElement('div');d.className='sv';const n=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=f.name;s.className='note';s.textContent=f.notes.length+'音　'+kn(Math.min(...f.notes.map(x=>x.m)))+'〜'+kn(Math.max(...f.notes.map(x=>x.m)));n.append(b,s);
+const o=document.createElement('button');o.textContent='開く';o.onclick=()=>{endRec();cur=f.notes.map(x=>({...x}));mode=f.mode;$('kBpm').value=f.bpm;$('kSubd').value=f.sub;$('kRec').textContent='録り直す';drawKb();halt(f.name);$('kSay').scrollIntoView({block:'center'})};
+const x=document.createElement('button');x.textContent='消す';x.onclick=()=>{if(x.dataset.ok){saved=saved.filter(g=>g!==f);keep();list()}else{x.dataset.ok=1;x.textContent='本当に消す';setTimeout(()=>{delete x.dataset.ok;x.textContent='消す'},3000)}};
+d.append(n,o,x);L.append(d)})};
+$('kSave').onclick=()=>{endRec();if(!cur.length)return;const d=new Date();saved.push({name:$('kName').value.trim()||(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+' のフェイク',notes:cur.map(x=>({...x})),mode,bpm:$('kBpm').value,sub:$('kSubd').value});const ok=keep();$('kName').value='';list();halt(ok?'保存しました':'保存できませんでした')};
+const prev=window.fstopRef;window.fstopRef=()=>{[...held.keys()].forEach(up);endRec();halt();prev&&prev()};
+drawKb();draw();list();
 }
 </script>
 </body>
