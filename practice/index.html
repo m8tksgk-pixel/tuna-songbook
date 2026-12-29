@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>フェイクとライトミックス練習帳</title>
-<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、伴奏ループの上でフェイクのお手本を聴いて次の2小節で真似る練習がある。雰囲気（明るい・切ない・黒っぽい・妖しい）と使う場面を選び、音の上がり下がりを線で見せる。ボイトレ・発声練習アプリ。">
+<meta name="claude:search" content="カラオケで使う歌の練習帳。ライトミックスを長く保つためのタイマー付きドリルと記録、伴奏ループの上でフェイクのお手本を聴いて次の2小節で真似る練習がある。雰囲気（明るい・切ない・黒っぽい・妖しい）と使う場面を選び、音の上がり下がりを線で見せる。ホイッスルボイスの入り方5種類を5分タイマーと記録つきで試せる。ボイトレ・発声練習アプリ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,7 @@ header{background:var(--acc);color:#fff;padding:22px 16px 0}
 header h1{font-size:clamp(30px,7vw,46px);font-weight:900}
 header p{margin:6px 0 14px;opacity:.92;max-width:62ch}
 nav{display:flex;gap:6px}
-nav button{border:0;border-radius:14px 14px 0 0;background:rgba(0,0,0,.22);color:#fff;font-weight:700;flex:1}
+nav button{border:0;border-radius:14px 14px 0 0;background:rgba(0,0,0,.22);color:#fff;font-weight:700;flex:1 1 auto;font-size:14px;padding:8px 6px;white-space:nowrap}
 nav button.on{background:var(--bg);color:var(--ink)}
 main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
 section.v{display:none}section.v.on{display:block}
@@ -37,8 +37,8 @@ section.v{display:none}section.v.on{display:block}
 </style>
 <header>
 <h1>フェイクとライトミックス練習帳</h1>
-<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。</p>
-<nav><button id="t1" class="on">ライトミックス</button><button id="t3">崩し方</button><button id="t2">型ドリル</button></nav>
+<p>カラオケ用。ライトミックスは喉が元気な最初の1時間で。フェイクは伴奏に合わせて、お手本→真似るをくり返します。ホイッスルは入り口を1つずつ試します。</p>
+<nav><button id="t1" class="on">ライトミックス</button><button id="t3">崩し方</button><button id="t2">型ドリル</button><button id="t4">ホイッスル</button></nav>
 </header>
 <main>
 
@@ -248,6 +248,71 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
 
 <div class="dock"><div class="st" id="dockSt">止まっています</div><button class="go" id="fStart">スタート</button><button id="fStop">止める</button></div>
 </section>
+<section class="v" id="v4">
+<div class="card warn">
+<h3>狙うのは高さより質感</h3>
+<p>同じ高さのまま、<b>息の混ざらない細い音に切り替わる</b>のを探します。もっと上を出す練習ではありません。</p>
+<p class="note">声出しで喉を温めてから。1回5分、1日1パターンだけ、週2〜3回。効果が保証された方法ではないので、合う入り口を探すつもりで。</p>
+</div>
+<div class="card">
+<h3><span class="num">1</span>入り口を選ぶ</h3>
+<div class="chips" id="wPats"></div>
+<p class="note" id="wNext" style="margin:8px 0 0"></p>
+</div>
+<div class="card">
+<h3 id="wName"></h3>
+<p class="note" id="wWhy" style="margin:0 0 4px"></p>
+<div class="steps" id="wSteps"></div>
+<div class="rule" id="wTip"></div>
+</div>
+<div class="card">
+<h3><span class="num">2</span>5分だけ試す</h3>
+<div class="row"><label>高さ <select id="wNote"></select></label><button id="wTone">基準音を鳴らす</button></div>
+<p class="note" style="margin:8px 0">男性が操りやすいとされる範囲はhiA〜hihiD#。まず楽に出る高さで。</p>
+<div class="row" style="align-items:flex-end"><div class="big" id="wClock">5:00</div><span class="note" id="wPhase">止まっています</span></div>
+<div class="bar"><i id="wBar"></i></div>
+<div class="row"><button class="go" id="wStart">スタート</button><button id="wStop">止める</button></div>
+<p style="margin:14px 0 6px">どうだった？</p>
+<div class="row" id="wRate"></div>
+<p class="note" id="wHint" role="status"></p>
+</div>
+<div class="card">
+<h3>ホイッスルに入ったかの見分け方</h3>
+<table><thead><tr><th>聴く所</th><th>裏声・ヘッド系</th><th>ホイッスル</th></tr></thead><tbody>
+<tr><td>息の音</td><td>混ざる</td><td>ほとんど無い</td></tr>
+<tr><td>音の太さ</td><td>ふくらみがある</td><td>細い。笛や鈴に近い</td></tr>
+<tr><td>入り方</td><td>なめらかにつながる</td><td>カチッと切り替わる</td></tr></tbody></table>
+<p class="note">スマホで録音して、同じ高さどうしで聴き比べると分かりやすいです。</p>
+</div>
+<div class="card">
+<h3>音が出たあと：ピッチを当てる</h3>
+<ol style="margin:0;padding-inline-start:1.3em">
+<li>出た高さのまま1〜2秒伸ばす。</li>
+<li>そこから半音ずつ下へ広げる。</li>
+<li>3〜4秒保てたら、2音の行き来へ。</li>
+<li>最後に、使いたいフェイクの終わりの1音に入れる。</li>
+</ol>
+</div>
+<div class="card warn">
+<h3>やめる目安</h3>
+<ul style="margin:0;padding-inline-start:1.3em">
+<li>痛み、かゆみ、いがいが、咳が出た。</li>
+<li>話し声がかすれた。</li>
+<li>息を強くしないと鳴らない。</li>
+</ul>
+<p class="note">どれか1つでも出たら、その日は終わり。翌日もかすれていたら次の練習は休む。2週間ほど続くなら耳鼻咽喉科へ。</p>
+</div>
+<div class="card">
+<h3>ホイッスルの記録</h3>
+<div id="wLog" class="note">まだ記録はありません。</div>
+<div class="row" style="margin-top:10px"><button id="wUndo">直前の1件を消す</button></div>
+</div>
+<div class="card">
+<h3>根拠の強さ</h3>
+<p class="note" style="margin:0">Aを最初にしたのは、<a href="https://www.francofussi.com/wp-content/uploads/WHISTLE-REGISTER-OF-THE-SINGING-VOICE.-HSDI-EVICENCE.pdf" target="_blank" rel="noopener">57人に練習させた研究</a>で、男性に見つかったのが「閉じて鳴らす型」だったため（練習の中身と男性だけの成功数は書かれていない）。鳴らし方は<a href="https://www.sciencedirect.com/science/article/abs/pii/S0892199723002734" target="_blank" rel="noopener">人によって違う</a>という研究もあります。B〜Eはボイトレ記事の手順で、研究の裏付けはありません。順番とAの細かい手順は推測です。</p>
+<p class="note" style="margin:8px 0 0">手順の出典：<a href="https://utaitebu.com/whistle-voice" target="_blank" rel="noopener">歌い手部</a>・<a href="https://sheer.jp/column/whistle-voice/" target="_blank" rel="noopener">シアーミュージック</a>・<a href="https://sing.suedeai.ai/guides/how-to-sing-whistle-notes" target="_blank" rel="noopener">Suede Sing</a>・<a href="https://www.atono.co.jp/blog/whistle-voice/" target="_blank" rel="noopener">アトノ</a></p>
+</div>
+</section>
 </main>
 
 <script>
@@ -262,7 +327,7 @@ function tone(m,t,d,vol=.22,type='triangle'){const c=actx(),o=c.createOscillator
 function click(t,acc){const c=actx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06);live.push(o)}
 
 /* tabs */
-const tabs=[['t1','v1'],['t3','v3'],['t2','v2']];
+const tabs=[['t1','v1'],['t3','v3'],['t2','v2'],['t4','v4']];
 tabs.forEach(([b,v])=>$(b).onclick=()=>{tabs.forEach(([x,y])=>{$(x).classList.toggle('on',x===b);$(y).classList.toggle('on',y===v)});if(window.fstopRef)window.fstopRef();else stopAll();if(v==='v2')setTimeout(()=>window.prevRef&&window.prevRef(),0);if(v==='v3')setTimeout(()=>window.dispatchEvent(new Event('resize')),0)});
 
 /* ---------- light mix ---------- */
@@ -529,6 +594,60 @@ $('gStop').onclick=gstop;
 const prevStop=window.fstopRef;window.fstopRef=()=>{gstop();prevStop&&prevStop();window.gStopRef&&window.gStopRef()};
 addEventListener('resize',()=>draw());window.lvRedraw=()=>draw();mark();say('止まっています','','スタートで「元のメロディ→お手本→あなたの番」をくり返します');
 }
+}
+</script>
+<script>
+/* ---------- whistle ---------- */
+{
+const $=i=>document.getElementById(i);
+const P=[
+{id:'A',n:'閉じて鳴らす',s:'エッジから',why:'男性で見つかった型に一番近い入り口。まずここから。',st:['軽いエッジを出し、声帯が触れている感覚をつかむ。','息をほとんど止めるくらいまで減らす。','閉じたまま、エッジを高いほうへ細く寄せる。','「キッ」「ピッ」と細い音が鳴ったら、そこで止めて録音する。'],tip:'鳴らない時は、息を足さずに減らす。'},
+{id:'B',n:'吸う→吐く',s:'吸気から移す',why:'吸うほうなら出そうな人向け。喉の形を覚えて、吐くほうへ移す。',st:['吸いながら細い高音を鳴らす。','音が出た瞬間の喉の形を保つ。','形を変えずに、ごく少ない息で吐く。','吸う1回、吐く1回を交互に3往復。'],tip:'吸う側ではピッチを当てない。長く続けると普段の声に戻りにくくなることがあるので、終わりのハミングを必ず入れる。'},
+{id:'C',n:'小さい「イ」',s:'きしみ音から',why:'男性の入り口としてよく紹介される方法。',st:['子犬が鳴くような小さく高い「ンー」を、上下にすべらせる。','出せる一番上で、ごく小さい「イ」のきしみを出す。','きしみからヘッドボイスへ、すべり下りる。','慣れたら短い「イッ、イッ、イッ」で当てる。'],tip:'音量は小さいまま。大きくしようとしない。'},
+{id:'D',n:'裏声の上',s:'サイレンから',why:'定番の入り方。裏声を上まで伸ばしても切り替わらない人は後回しでいい。',st:['裏声のリップロールで、低い所から高い所まで往復する。','「ウー」に替えて同じように往復する。','一番上で音量をごく小さくし、少しだけ上を探る。'],tip:'息や音量で押し上げない。息っぽいまま上がるだけなら切り上げる。'},
+{id:'E',n:'スクリーム＋ヘッド',s:'負担は大きめ',why:'A〜Dで何も出なかった時だけ。スクリームとヘッドの両方を使える人向け。',st:['低めのフライスクリームを、喉を締めずに出す。','ヘッドの響きを少しずつ重ねる。','なじませながら高くする。'],tip:'他の入り口と同じ日にやらない。'}];
+const R=[['yes','鳴った'],['bit','一瞬だけ鳴った'],['air','息っぽいまま'],['no','鳴らない'],['stop','違和感が出た']];
+const H={yes:'録音しておく。次も同じ入り口で、1〜2秒伸ばすところから。',bit:'当たりです。入り口は変えずに、次も同じ高さで。',air:'裏声の延長になっています。息を減らして、音量も下げて。',no:'大丈夫。同じ入り口を3回試してから次へ。',stop:'今日はここまで。低めのハミングで戻して、水を飲む。翌日もかすれていたら次は休む。'};
+const ns=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const kn=m=>(m>=81?'hihi':'hi')+ns[m%12];
+let o='';for(let m=69;m<=87;m++)o+='<option value="'+m+'"'+(m===76?' selected':'')+'>'+kn(m)+'</option>';$('wNote').innerHTML=o;
+const KEY='tuna-whistle-log';
+let mem=[];try{mem=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const good=x=>x.r==='yes'||x.r==='bit';
+/* 次に試す入り口：鳴った物があればそれ、無ければ3回試していない最初の物 */
+const next=()=>{const g=mem.filter(good).pop();if(g)return g.p;const f=P.find(p=>mem.filter(x=>x.p===p.id&&x.r!=='stop').length<3);return f?f.id:null};
+let cur=next()||'A';
+const draw=()=>{
+$('wPats').innerHTML=P.map(p=>{const c=mem.filter(x=>x.p===p.id).length;return '<button data-p="'+p.id+'" aria-pressed="'+(p.id===cur)+'"'+(p.id===cur?' class="on"':'')+'>'+p.id+' '+p.n+'<small>'+p.s+(c?'・'+c+'回':'')+'</small></button>'}).join('');
+const p=P.find(x=>x.id===cur),nx=next(),hit=mem.some(good);
+$('wNext').textContent=!nx?'5つとも3回ずつ試しました。いったん置くか、鳴らせる人に「最初に出た時に何をしていたか」を聞くのがおすすめです。':hit?'鳴ったことがあるのは'+nx+'。しばらくこれを続ける。':'次に試すのは'+nx+'。1つにつき3回試して、何も起きなければ次へ。';
+$('wName').textContent=p.id+' '+p.n;$('wWhy').textContent=p.why;$('wTip').textContent=p.tip;
+$('wSteps').innerHTML=p.st.map((t,i)=>'<div class="step"><b class="n">'+(i+1)+'</b><div>'+t+'</div></div>').join('');
+$('wLog').innerHTML=mem.length?mem.slice(-12).reverse().map(x=>x.d.slice(5).replace('-','/')+' '+x.t+'　'+x.p+'　'+x.n+'　'+R.find(r=>r[0]===x.r)[1]).join('<br>'):'まだ記録はありません。';
+$('wUndo').disabled=!mem.length};
+$('wPats').onclick=e=>{const b=e.target.closest('button');if(!b)return;halt();cur=b.dataset.p;$('wHint').textContent='';draw()};
+let ac=null,osc=[];
+const ctx=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+const beep=(f,at,d,v)=>{const c=ctx(),t=c.currentTime+.02+at,x=c.createOscillator(),g=c.createGain();x.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+d-.05);g.gain.linearRampToValueAtTime(0,t+d);x.connect(g).connect(c.destination);x.start(t);x.stop(t+d);osc.push(x)};
+const quiet=()=>{osc.forEach(x=>{try{x.stop()}catch(e){}});osc=[]};
+$('wTone').onclick=()=>{quiet();beep(440*2**((+$('wNote').value-69)/12),0,1.5,.1)};
+/* 30秒ゆるめる → 5分 → 1分ハミング */
+const PH=[['首・肩・あごをゆるめる',30],['試す（休みながらでいい）',300],['低めの楽なハミングで戻す',60]];
+let ph=-1,end=0,iv=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const halt=t=>{clearInterval(iv);iv=null;ph=-1;quiet();$('wClock').textContent='5:00';$('wBar').style.width='0';$('wPhase').textContent=t||'止まっています'};
+const go=i=>{ph=i;end=Date.now()+PH[i][1]*1000;$('wPhase').textContent=(i+1)+' / 3　'+PH[i][0];if(i)[0,.25].forEach(a=>beep(660,a,.18,.15))};
+const tick=()=>{const l=Math.ceil((end-Date.now())/1000);if(l<=0){if(ph<2)go(ph+1);else{beep(440,0,.5,.15);clearInterval(iv);iv=null;ph=-1;$('wPhase').textContent='おわり。下のボタンで記録する';$('wClock').textContent='0:00';return}}
+const r=Math.max(0,Math.ceil((end-Date.now())/1000));$('wClock').textContent=fmt(r);$('wBar').style.width=(100-r/PH[ph][1]*100)+'%'};
+$('wStart').onclick=()=>{halt();ctx();go(0);tick();iv=setInterval(tick,250)};
+$('wStop').onclick=()=>halt();
+$('wRate').innerHTML=R.map(r=>'<button data-r="'+r[0]+'">'+r[1]+'</button>').join('');
+$('wRate').onclick=e=>{const r=e.target.dataset.r;if(!r)return;const d=new Date();mem.push({d:day(),t:d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p:cur,n:kn(+$('wNote').value),r});save();if(r==='stop')halt('今日はここまで');draw();$('wHint').textContent='記録しました。'+H[r]};
+$('wUndo').onclick=()=>{mem.pop();save();$('wHint').textContent='';draw()};
+const prev=window.fstopRef;window.fstopRef=()=>{halt();prev&&prev()};
+draw();
 }
 </script>
 </body>
